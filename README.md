@@ -41,9 +41,11 @@ podman compose ps                        # must list the existing viora_charging
 podman compose up -d --build app
 ```
 
-If the VPS already runs Postgres, pick free host ports with `ss -ltnp` and set `DB_PORT` /
-`APP_PORT` in `.env` — only the published ports change, the app still reaches the database as
-`db:5432` inside the pod. `APP_PORT` is what nginx proxies to.
+Host ports are the one thing a shared VPS fights over, so both are `.env` knobs: pick free
+ones with `ss -ltnp` and set `DB_PORT` / `APP_PORT`. They default to 5434 and 3010 — port 3000
+is deliberately not the default, it is usually already taken. Only the published ports change;
+the app still reaches the database as `db:5432` inside the pod, and the server still listens on
+3000 inside its own container. `APP_PORT` is what nginx proxies to.
 
 `.env` must carry: `POSTGRES_PASSWORD` (long and random — the database is on a public port),
 `ORIGIN` (the public https URL nginx serves), `ADMIN_EMAIL` / `ADMIN_PASSWORD`, and the VAPID
@@ -61,7 +63,7 @@ own address, and a form POST whose `Origin` differs is rejected as cross-site (4
 
 ```nginx
 location / {
-    proxy_pass         http://127.0.0.1:3000;
+    proxy_pass         http://127.0.0.1:3010;   # = APP_PORT in .env
     proxy_set_header   Host              $host;
     proxy_set_header   X-Forwarded-Proto $scheme;
     proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;

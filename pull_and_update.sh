@@ -76,7 +76,7 @@ podman compose up -d --build app
 # read the published port out of .env rather than sourcing it — one line, no surprises from
 # quoting in the secret values
 port=$(sed -n 's/^APP_PORT=\([0-9]*\).*/\1/p' .env)
-port=${port:-3000}
+port=${port:-3010}
 
 echo "› waiting for the app on :$port"
 i=0
