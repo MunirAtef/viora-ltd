@@ -5,9 +5,10 @@
 #   git clone https://github.com/MunirAtef/viora-ltd.git
 #   podman compose up -d --build
 #
-# Only the app is recreated — the database container and its volume are left alone, so this is
-# safe to run on a live deployment. Schema changes and the admin account are applied by the
-# app's entrypoint on boot; catalogue seeding stays manual on purpose.
+# This checkout owns one container: its app. The database lives in the viora_charging_system
+# deployment next door and is never started, stopped or rebuilt from here — the guards below
+# refuse to run if that is not already true. Schema changes and the admin account are applied by
+# the app's entrypoint on boot; catalogue seeding stays manual on purpose.
 set -eu
 
 cd "$(dirname "$0")"
@@ -22,17 +23,20 @@ cd "$(dirname "$0")"
 	exit 1
 }
 
-# The live containers, network and volume all hang off the compose project name, not off this
-# directory's name. podman-compose only learned the top-level `name:` key in 1.0.7, so exporting
-# it is what actually holds on older ones — without it the project would fall back to the
-# directory name and compose would build a second, empty database beside the real one.
+# podman-compose only learned the top-level `name:` key in 1.0.7, so on older ones the project
+# would fall back to the directory name. Exporting it is what keeps this deploy inside its own
+# project and out of the neighbouring one's containers.
 COMPOSE_PROJECT_NAME=$(sed -n 's/^name: *//p' compose.yaml | head -1)
 export COMPOSE_PROJECT_NAME
 
-podman volume exists "${COMPOSE_PROJECT_NAME}_pgdata" || {
-	echo "no ${COMPOSE_PROJECT_NAME}_pgdata volume — compose would create an empty database."
-	echo "check 'name:' in compose.yaml against 'podman volume ls', or run the first deploy with:"
-	echo "  podman compose up -d --build"
+# The database is somebody else's container on somebody else's network. If that network is gone,
+# stop here: an app started without it cannot resolve `db` and would come up broken.
+network=$(sed -n 's/^DB_NETWORK=//p' .env | head -1)
+network=${network:-viora_charging_system_default}
+podman network exists "$network" || {
+	echo "network $network does not exist — the database deployment is not running."
+	echo "start it first, or set DB_NETWORK in .env to the right one:"
+	echo "  podman network ls"
 	exit 1
 }
 
@@ -43,8 +47,8 @@ for key in ORIGIN POSTGRES_PASSWORD; do
 done
 [ -z "$missing" ] || {
 	echo ".env is missing:$missing"
-	echo "the previous checkout's .env has them — copy that file over rather than rebuilding it,"
-	echo "the database password in it is the one the live volume was initialised with."
+	echo "the database deployment's .env has them — copy those values rather than inventing new"
+	echo "ones, the password there is the one the live database was initialised with."
 	exit 1
 }
 
@@ -72,10 +76,6 @@ for name in "${COMPOSE_PROJECT_NAME}_app_1" "${COMPOSE_PROJECT_NAME}-app-1"; do
 		podman rm -f "$name"
 	fi
 done
-
-# A no-op when the database is already up, and a plain start off the existing volume when it is
-# not — this does not depend on how a given compose version resolves depends_on for one service.
-podman compose up -d db
 
 echo "› rebuilding and starting the app"
 podman compose up -d --build app

@@ -1,53 +1,27 @@
 # podman compose up -d --build
 #
-# The project name is pinned, not taken from the directory: the live containers, the network and
-# the pgdata volume are all named after it, so renaming the checkout would otherwise start a
-# second empty database beside the real one. Never change this on a running deployment.
-name: viora_charging_system
+# This checkout runs the app and nothing else. The database belongs to the viora_charging_system
+# deployment next door, is already running, and holds the live data — so it is not declared here
+# and never restarted from here. The app joins that project's network and reaches Postgres by its
+# service alias, exactly as the other project's own app does.
+#
+# Two consequences worth knowing before editing:
+#   · the project name is this one, so `up`/`down` here can never touch the other project's
+#     containers. It was pinned to viora_charging_system once and that was a mistake — it made
+#     this directory recreate the neighbour's app container out of this repo's source.
+#   · DB_NETWORK must name a network that already exists. Nothing here creates it.
+name: viora-ltd
 
-# DB_BIND is deliberately 0.0.0.0: Postgres is reachable from the internet, as asked. That is
-# the one knob to change — set DB_BIND=127.0.0.1 in .env and the database is local-only again
-# without touching anything else.
 services:
-  db:
-    image: docker.io/library/postgres:17-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:-elhawarey}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
-      POSTGRES_DB: ${POSTGRES_DB:-elhawarey}
-      # brute force is a certainty on a public port, so no md5 and no trust
-      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
-      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
-    command:
-      - postgres
-      - -c
-      - listen_addresses=*
-      - -c
-      - password_encryption=scram-sha-256
-    ports:
-      # host port only — inside the pod the app always talks to db:5432
-      - '${DB_BIND:-0.0.0.0}:${DB_PORT:-5434}:5432'
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-elhawarey}']
-      interval: 10s
-      timeout: 5s
-      retries: 10
-
   app:
     build:
       context: .
       dockerfile: Containerfile
     restart: unless-stopped
-    # plain form: older podman-compose ignores healthcheck conditions anyway, and the app's
-    # entrypoint waits for the database itself
-    depends_on:
-      - db
     environment:
-      # inside the pod the database is a service name, never the public address
-      DATABASE_URL: postgres://${POSTGRES_USER:-elhawarey}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-elhawarey}
+      # `db` is the network alias the neighbouring project gives its Postgres container, so this
+      # resolves on the shared network without going near the public address
+      DATABASE_URL: postgres://${POSTGRES_USER:-elhawarey}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@${DB_HOST:-db}:${DB_INTERNAL_PORT:-5432}/${POSTGRES_DB:-elhawarey}
       # The public https address nginx serves. adapter-node treats this as the site's real
       # address — it rejects form posts whose Origin differs, and it makes PROTOCOL_HEADER /
       # HOST_HEADER redundant, so they are deliberately not set.
@@ -64,9 +38,14 @@ services:
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY}
       VAPID_SUBJECT: ${VAPID_SUBJECT}
     ports:
-      # only the published port moves: inside the pod the server always listens on 3000, so the
-      # host side is free to dodge whatever else the VPS already runs there
+      # only the published port moves: inside the container the server always listens on 3000,
+      # so the host side is free to dodge whatever else the VPS already runs there. nginx
+      # proxies to this one.
       - '${APP_BIND:-0.0.0.0}:${APP_PORT:-3010}:3000'
+    networks:
+      - db
 
-volumes:
-  pgdata:
+networks:
+  db:
+    external: true
+    name: ${DB_NETWORK:-viora_charging_system_default}

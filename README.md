@@ -14,43 +14,37 @@ npm run dev
 
 ## Deploying (Podman, behind nginx)
 
-nginx on the host owns the domain and the TLS certificate; this stack only serves plain HTTP on
-port 3000.
+nginx on the host owns the domain and the TLS certificate; this stack only serves plain HTTP.
+
+**This checkout runs the app and nothing else.** The Postgres it talks to belongs to the
+`viora_charging_system` deployment, is already running, and holds the live data — so `compose.yaml`
+here declares no database and never restarts one. The app joins that project's network and reaches
+Postgres by its `db` alias, the same way the neighbouring app does. Two deployments, one database,
+separate ports.
 
 ```bash
 git clone https://github.com/MunirAtef/viora-ltd.git && cd viora-ltd
 cp .env.example .env      # fill in every blank, see below
 podman compose up -d --build
-podman compose exec app node scripts/seed.js   # once: apps, countries, starting prices
 ```
 
-Later deploys are one command — `./pull_and_update.sh` pulls, rebuilds and recreates the app
-container, waits for it to answer, and prunes the images the old build left behind. The database
-container is not touched, so it is safe on a live deployment.
+Later deploys are one command — `./pull_and_update.sh` pulls, removes this project's app
+container, rebuilds it and waits for it to answer. It refuses to run if the database network is
+missing, and it cannot touch the other project's containers.
 
-The compose project name is pinned to `viora_charging_system` in `compose.yaml`, which is what
-the live containers, network and `pgdata` volume are named after. It is deliberately not the
-directory name: renaming the checkout would otherwise make compose build a second, empty
-database next to the real one. podman-compose only reads the top-level `name:` key from 1.0.7
-onwards, so `pull_and_update.sh` also exports it as `COMPOSE_PROJECT_NAME` — on an older one,
-run compose by hand the same way:
+`.env` must carry: `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` **copied from the
+database deployment** (they are credentials for an existing database, not a new one), `ORIGIN`
+(the public https URL nginx serves), `ADMIN_EMAIL` / `ADMIN_PASSWORD`, and the VAPID pair from
+`npx web-push generate-vapid-keys`.
 
-```bash
-export COMPOSE_PROJECT_NAME=viora_charging_system
-podman compose ps                        # must list the existing viora_charging_system_* containers
-podman compose up -d --build app
-```
+Optional knobs, all with working defaults:
 
-Host ports are the one thing a shared VPS fights over, so both are `.env` knobs: pick free
-ones with `ss -ltnp` and set `DB_PORT` / `APP_PORT`. They default to 5434 and 3010 — port 3000
-is deliberately not the default, it is usually already taken. Only the published ports change;
-the app still reaches the database as `db:5432` inside the pod, and the server still listens on
-3000 inside its own container. `APP_PORT` is what nginx proxies to.
-
-`.env` must carry: `POSTGRES_PASSWORD` (long and random — the database is on a public port),
-`ORIGIN` (the public https URL nginx serves), `ADMIN_EMAIL` / `ADMIN_PASSWORD`, and the VAPID
-pair from `npx web-push generate-vapid-keys`. `DATABASE_URL` is assembled by compose; the app
-reaches Postgres as `db:5432` inside the pod, never over the public address.
+| key | default | what it does |
+|---|---|---|
+| `APP_PORT` | `3010` | published port. nginx proxies here. Not 3000 — that is taken. |
+| `APP_BIND` | `0.0.0.0` | set `127.0.0.1` to make nginx the only way in |
+| `DB_NETWORK` | `viora_charging_system_default` | the existing network the database sits on |
+| `DB_HOST` | `db` | its alias on that network |
 
 Every boot the app applies `schema.sql` and ensures the admin account exists — both idempotent,
 so restarts and redeploys are safe. Catalogue seeding stays manual so it can never re-enable a
@@ -74,11 +68,11 @@ Redirects come back relative (`Location: /account`), so they follow whatever dom
 serves. Session cookies are `Secure` and web push needs https — both are satisfied as long as
 browsers reach nginx over TLS, which is already your setup's job.
 
-**The database is published on `0.0.0.0:5432` by request.** Public Postgres is found by
-scanners within hours, so the password is the only thing between them and the data: make it
-long, and never reuse it. Authentication is forced to scram-sha-256. To close it later set
-`DB_BIND=127.0.0.1` in `.env` and `podman compose up -d` — nothing else changes. The same
-applies to the app: `APP_BIND=127.0.0.1` makes nginx the only way in.
+**The database is published on a public port by the deployment that owns it**, not by this one.
+Public Postgres is found by scanners within hours, so the password is the only thing between them
+and the data: make it long, and never reuse it. Closing that port is a change to the other
+project's compose file. What this one controls is its own front door — `APP_BIND=127.0.0.1` makes
+nginx the only way in.
 
 ## Routes
 
