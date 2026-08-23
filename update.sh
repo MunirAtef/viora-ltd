@@ -2,7 +2,7 @@
 # Pull the latest code and roll the containers forward.
 #   ./update.sh
 # First time on a fresh VPS:
-#   git clone https://github.com/MunirAtef/viora_charging_system.git
+#   git clone https://github.com/MunirAtef/viora-ltd.git
 #
 # Schema changes and the admin account are applied by the app's entrypoint on boot, so there is
 # nothing to run by hand after this. Catalogue seeding stays manual on purpose.
@@ -12,7 +12,7 @@ cd "$(dirname "$0")"
 
 [ -d .git ] || {
 	echo "not a git checkout — clone it first:"
-	echo "  git clone https://github.com/MunirAtef/viora_charging_system.git"
+	echo "  git clone https://github.com/MunirAtef/viora-ltd.git"
 	exit 1
 }
 [ -f .env ] || {

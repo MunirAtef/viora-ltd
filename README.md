@@ -18,7 +18,7 @@ nginx on the host owns the domain and the TLS certificate; this stack only serve
 port 3000.
 
 ```bash
-git clone https://github.com/MunirAtef/viora_charging_system.git && cd viora_charging_system
+git clone https://github.com/MunirAtef/viora-ltd.git && cd viora-ltd
 cp .env.example .env      # fill in every blank, see below
 podman compose up -d --build
 podman compose exec app node scripts/seed.js   # once: apps, countries, starting prices
@@ -26,6 +26,16 @@ podman compose exec app node scripts/seed.js   # once: apps, countries, starting
 
 Later deploys are one command — `./update.sh` pulls, rebuilds, restarts, waits for the app to
 answer, and prunes the images the old build left behind.
+
+The compose project name is pinned to `viora_charging_system` in `compose.yaml`, which is what
+the live containers, network and `pgdata` volume are named after. It is deliberately not the
+directory name: renaming the checkout would otherwise make compose build a second, empty
+database next to the real one. To restart only the app against the database already running:
+
+```bash
+podman compose ps                        # must list the existing viora_charging_system_* containers
+podman compose up -d --build app
+```
 
 If the VPS already runs Postgres, pick free host ports with `ss -ltnp` and set `DB_PORT` /
 `APP_PORT` in `.env` — only the published ports change, the app still reaches the database as
