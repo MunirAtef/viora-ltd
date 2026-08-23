@@ -60,11 +60,18 @@ else
 	git --no-pager log --oneline "$before"..HEAD
 fi
 
-# --force-recreate removes the running app container and starts a fresh one even when the image
-# digest did not move, so an .env change alone is enough to take effect. `db` is not listed, so
-# it keeps running and keeps its data.
-echo "› rebuilding and recreating the app container"
-podman compose up -d --build --force-recreate app
+# Remove the app container by hand rather than with `up --force-recreate`: podman-compose 1.0.x
+# implements that flag by taking the whole project down first, which stops the database too.
+# Both name spellings are tried because podman-compose joins with _ and docker compose with -.
+echo "› removing the old app container"
+podman rm -f "${COMPOSE_PROJECT_NAME}_app_1" "${COMPOSE_PROJECT_NAME}-app-1" 2>/dev/null || true
+
+# A no-op when the database is already up, and a plain start off the existing volume when it is
+# not — this does not depend on how a given compose version resolves depends_on for one service.
+podman compose up -d db
+
+echo "› rebuilding and starting the app"
+podman compose up -d --build app
 
 # read the published port out of .env rather than sourcing it — one line, no surprises from
 # quoting in the secret values
