@@ -1,5 +1,6 @@
 <script lang="ts">
 	import AppIcon from '$lib/components/AppIcon.svelte';
+	import Coin from '$lib/components/Coin.svelte';
 	import Stars from '$lib/components/Stars.svelte';
 	import Typewriter from '$lib/components/Typewriter.svelte';
 	import { countryName } from '$lib/countries';
@@ -90,7 +91,10 @@
 	<div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
 		{#each data.quotas as q (q.coins)}
 			<div class="ticket text-center">
-				<p class="amount px-3 py-5 text-xl">{q.coins.toLocaleString('en')}</p>
+				<p class="px-3 pt-4 pb-3">
+					<Coin size={18} class="mx-auto text-brand" />
+					<span class="amount mt-2 block text-xl leading-none">{q.coins.toLocaleString('en')}</span>
+				</p>
 				<p class="perf label py-2">{m.common.coins}</p>
 			</div>
 		{/each}

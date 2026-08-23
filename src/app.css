@@ -71,6 +71,7 @@ label.ticket:hover,
 }
 .ticket[data-on='true'] .text-muted,
 .ticket[data-on='true'] .label,
+.ticket[data-on='true'] .text-brand,
 .ticket[data-on='true'] .text-ink {
 	color: color-mix(in srgb, var(--color-ground) 72%, transparent);
 }

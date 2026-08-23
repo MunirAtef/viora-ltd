@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import AppIcon from '$lib/components/AppIcon.svelte';
 	import BankAccounts from '$lib/components/BankAccounts.svelte';
+	import Coin from '$lib/components/Coin.svelte';
 	import { countryName } from '$lib/countries';
 	import { t } from '$lib/i18n';
 	let { data, form } = $props();
@@ -98,7 +99,8 @@
 								class="sr-only"
 							/>
 							<span class="block px-3 pt-4 pb-3">
-								<span class="amount block text-xl leading-none">{q.coins.toLocaleString('en')}</span>
+								<Coin size={18} class="mx-auto text-brand" />
+								<span class="amount mt-2 block text-xl leading-none">{q.coins.toLocaleString('en')}</span>
 								<span class="label mt-1.5 block">{m.common.coins}</span>
 							</span>
 							<span class="perf block px-3 py-3">
