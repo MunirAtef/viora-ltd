@@ -139,7 +139,14 @@
 						{countryName(o.code, data.lang)}
 					</a>
 					<span class="tabular w-28 text-gold">{o.amount} {o.currency}</span>
-					<span class="text-xs sm:w-40">{m.status[o.status as Status]}</span>
+					<span class="text-xs sm:w-40">
+						{m.status[o.status as Status]}
+						{#if o.has_proof}
+							· <a href="/orders/{o.ref}/proof" target="_blank" rel="noopener" class="text-gem">
+								{m.admin.orders.proof}
+							</a>
+						{/if}
+					</span>
 				</div>
 
 				{#if NEXT[o.status as Status]?.length}

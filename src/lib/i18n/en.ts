@@ -102,7 +102,12 @@ export default {
 		finalPrice: (currency: string) =>
 			`Final price in ${currency}, all our fees included · delivered in the app within one or two minutes (`,
 		deliveryPolicy: 'delivery policy',
-		payLater: ') · you pay on the next step.'
+		payLater: ') · nothing is delivered before we confirm your payment.',
+		bankTitle: 'Bank transfer',
+		bankNote:
+			'Send the total to the account closest to your country, then attach the transfer screenshot below. If you would rather pay after ordering, the same accounts are shown on the order page.',
+		proof: 'Payment screenshot (optional)',
+		proofNote: 'PNG, JPG or WebP, up to 4 MB. You can also send it later on WhatsApp.'
 	},
 	order: {
 		title: (ref: string) => `Order ${ref}`,
@@ -124,6 +129,8 @@ export default {
 		bankTitle: 'Bank transfer',
 		bankNote: (ref: string) =>
 			`Pick the account closest to your country and put order ${ref} in the reference field so we can match your payment immediately.`,
+		proofTitle: 'Payment screenshot',
+		proofNote: 'You attached this with your order — we are checking it against the transfer.',
 		cardSoon: 'Card payment — coming soon',
 		noCharge:
 			'No coins are delivered before payment is confirmed, and you can cancel free of charge until then.',
@@ -256,6 +263,7 @@ export default {
 			status: 'Status',
 			method: 'Payment method',
 			reference: 'Payment reference',
+			proof: 'screenshot',
 			note: 'Note / reason',
 			empty: 'No orders here.',
 			create: 'Add a past order',
@@ -276,6 +284,7 @@ export default {
 	errors: {
 		loginToOrder: 'Log in to place your order',
 		badPlayerId: 'Enter a valid in-app ID',
+		badProof: 'Attach a PNG, JPG or WebP image no larger than 4 MB.',
 		badPhone: 'Enter a valid phone number',
 		pickPackage: 'Choose a package',
 		mustAgree: 'Accept the terms and refund policy before continuing',

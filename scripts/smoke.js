@@ -77,6 +77,26 @@ await sql
 			"a package from another app cannot be bought under this app's URL"
 		);
 
+		// the payment screenshot: bytes go in and come back byte-for-byte, and an order without one
+		// still inserts (the buy action binds an explicit null through the same casts)
+		const png = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
+		const withProof = (bytes, type) => sql`
+			insert into orders
+				(app_id, country_id, quota_id, player_id, phone, amount, currency,
+				 payment_proof, payment_proof_type)
+			select ${app.id}, cq.country_id, cq.quota_id, 'p1', '+2010', cq.price, c.currency,
+			       ${bytes}::bytea, ${type}::text
+			from country_quotas cq
+			join countries c on c.id = cq.country_id
+			where cq.country_id = ${country.id} and cq.quota_id = ${quota.id}
+			returning payment_proof, payment_proof_type`;
+
+		const [attached] = await withProof(png, 'image/png');
+		assert.ok(png.equals(attached.payment_proof), 'the screenshot survives the round trip');
+		assert.equal(attached.payment_proof_type, 'image/png');
+		const [bare] = await withProof(null, null);
+		assert.equal(bare.payment_proof, null, 'an order without a screenshot is still an order');
+
 		// a failed statement poisons the transaction, so each expected failure gets a savepoint
 		const rejects = (q, why) => assert.rejects(sql.savepoint(q), why);
 

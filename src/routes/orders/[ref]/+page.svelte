@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { contact } from '$lib/contact';
+	import BankAccounts from '$lib/components/BankAccounts.svelte';
 	import Stars from '$lib/components/Stars.svelte';
 	import mastercard from '$lib/assets/mastercard.png';
 	import visa from '$lib/assets/visa.png';
@@ -84,24 +85,25 @@
 					</a>
 				</div>
 
-				<!-- the same accounts printed on the invoice, so a customer can pay without asking -->
 				<div class="mt-6 border-t border-edge/60 pt-4">
 					<h3 class="text-sm">{m.order.bankTitle}</h3>
 					<p class="mt-1 text-xs text-muted">{m.order.bankNote(o.ref)}</p>
-					<div class="mt-3 grid gap-5 sm:grid-cols-3" dir="ltr">
-						{#each contact.banks as bank (bank.region)}
-							<dl class="text-xs leading-snug">
-								<p class="mb-1 font-semibold text-gem">{bank.region}</p>
-								{#each bank.rows as [key, value] (key)}
-									<div class="mt-1">
-										<dt class="text-muted">{key}</dt>
-										<dd class:tabular={!key.includes('address')}>{value}</dd>
-									</div>
-								{/each}
-							</dl>
-						{/each}
-					</div>
+					<div class="mt-3"><BankAccounts /></div>
 				</div>
+
+				{#if o.has_proof}
+					<div class="mt-6 border-t border-edge/60 pt-4">
+						<h3 class="text-sm">{m.order.proofTitle}</h3>
+						<p class="mt-1 text-xs text-muted">{m.order.proofNote}</p>
+						<a href="/orders/{o.ref}/proof" target="_blank" rel="noopener" class="mt-3 block w-fit">
+							<img
+								src="/orders/{o.ref}/proof"
+								alt={m.order.proofTitle}
+								class="max-h-40 border border-edge/60"
+							/>
+						</a>
+					</div>
+				{/if}
 
 				<!-- ponytail: the gateway edge. When Stripe keys exist, these marks become a checkout
 				     button and the webhook flips the order to 'paid' instead of the admin. -->

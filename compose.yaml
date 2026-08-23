@@ -49,7 +49,8 @@ services:
       ORIGIN: ${ORIGIN:?set ORIGIN, e.g. https://viora.ltd}
       HOST: 0.0.0.0
       PORT: 3000
-      BODY_SIZE_LIMIT: 512K
+      # room for a payment screenshot (capped at 4M in the buy action) plus form fields
+      BODY_SIZE_LIMIT: 6M
       OPERATIONS_BEFORE_SITE: ${OPERATIONS_BEFORE_SITE:-0}
       ADMIN_EMAIL: ${ADMIN_EMAIL}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}

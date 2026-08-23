@@ -15,6 +15,7 @@ export async function load({ locals, url }) {
 	const [orders, counts, countries, apps] = await Promise.all([
 		sql`select o.ref, o.player_id, o.phone, o.amount, o.currency, o.status, o.created_at,
 		           o.payment_method, o.payment_ref, o.note,
+		           (o.payment_proof is not null) as has_proof,
 		           q.coins, c.code, a.name as app, u.email
 		    from orders o
 		    join quotas q on q.id = o.quota_id

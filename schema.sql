@@ -125,6 +125,11 @@ alter table orders add column if not exists payment_method text;
 alter table orders add column if not exists payment_ref text; -- gateway/transfer reference
 alter table orders add column if not exists note text;        -- admin note, refund reason
 
+-- proof of transfer the customer attaches at checkout; small enough to live in the row, which
+-- keeps backups and the container stateless
+alter table orders add column if not exists payment_proof bytea;
+alter table orders add column if not exists payment_proof_type text;
+
 update orders set app_id = (select id from apps where slug = 'imo') where app_id is null;
 update orders set ref = 'VIO-' || upper(substr(md5(random()::text), 1, 8)) where ref is null;
 alter table orders alter column ref set default 'VIO-' || upper(substr(md5(random()::text), 1, 8));

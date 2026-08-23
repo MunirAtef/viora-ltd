@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import AppIcon from '$lib/components/AppIcon.svelte';
+	import BankAccounts from '$lib/components/BankAccounts.svelte';
 	import Gem from '$lib/components/Gem.svelte';
 	import { countryName } from '$lib/countries';
 	import { t } from '$lib/i18n';
@@ -58,7 +59,7 @@
 		</p>
 	{/if}
 
-	<form method="POST" class="mt-8 space-y-8">
+	<form method="POST" enctype="multipart/form-data" class="mt-8 space-y-8">
 		<!-- Ordering is a real sequence, so the steps are numbered. -->
 		<section>
 			<h2 class="font-display text-xl">
@@ -134,6 +135,23 @@
 					</p>
 					<button class="bg-gold px-10 py-3 font-semibold text-ink hover:bg-white">{m.buy.pay}</button>
 				</div>
+
+				<div class="mt-6 border-t border-edge/60 pt-4">
+					<h3 class="text-sm">{m.buy.bankTitle}</h3>
+					<p class="mt-1 text-xs text-muted">{m.buy.bankNote}</p>
+					<div class="mt-3"><BankAccounts /></div>
+				</div>
+
+				<label class="mt-6 block border-t border-edge/60 pt-4">
+					<span class="text-sm">{m.buy.proof}</span>
+					<input
+						type="file"
+						name="proof"
+						accept="image/png,image/jpeg,image/webp"
+						class="mt-2 block w-full text-sm text-muted file:me-3 file:border file:border-edge file:bg-transparent file:px-4 file:py-1.5 file:text-sm file:text-white hover:file:border-gem"
+					/>
+					<span class="mt-2 block text-xs text-muted">{m.buy.proofNote}</span>
+				</label>
 
 				<label class="mt-5 flex items-start gap-2 text-sm text-muted">
 					<input type="checkbox" name="terms" value="1" required class="mt-1" />

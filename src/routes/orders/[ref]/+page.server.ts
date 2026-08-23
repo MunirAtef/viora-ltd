@@ -8,6 +8,7 @@ const find = async (ref: string, user: App.Locals['user'], notFound: string) => 
 		select o.id, o.ref, o.player_id, o.phone, o.amount, o.currency, o.status, o.created_at,
 		       o.paid_at, o.delivered_at, o.payment_method, o.payment_ref, o.note,
 		       q.coins, c.code as country_code, a.name as app,
+		       (o.payment_proof is not null) as has_proof,
 		       (select json_build_object('rating', v.rating, 'body', v.body)
 		        from reviews v where v.order_id = o.id) as review
 		from orders o
