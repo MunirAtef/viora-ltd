@@ -1,20 +1,21 @@
 @import 'tailwindcss';
 
-/* VIORA — the prepaid voucher.
+/* VIORA — the voucher, after hours.
    What we sell has a paper ancestor: the recharge card you buy at a counter, tear along the
-   perforation and keep the stub of. That is the whole design language — security paper, a
-   printed voucher lying on it, a typewritten data layer, and a rubber stamp for anything the
-   company has confirmed with its own hand. Nothing here is decorative; every device says
-   something about where an order stands. */
+   perforation and keep the stub of. The whole site is one green world — the company's own ink
+   used as the surface rather than as a highlight — with bone-white type printed into it, a
+   typewritten data layer, and a clay-red rubber stamp for anything the company has confirmed
+   with its own hand. Red appears nowhere else, so it always means something.
+   The one inversion: a voucher you have chosen turns back into paper. */
 
 @theme {
-	--color-paper: #ede9e0; /* the desk: warm grey security paper */
-	--color-card: #fbf9f4; /* the voucher lying on it, always lighter than the desk */
-	--color-ink: #17181c;
-	--color-muted: #5e594d;
-	--color-brand: #0c4a3a; /* bottle green — the company's own ink */
-	--color-stamp: #b33326; /* rubber stamp, and nothing else */
-	--color-rule: #cfc8b8; /* hairlines, borders, perforations */
+	--color-ground: #0a2019; /* the counter at night: bottle green, near black */
+	--color-card: #0f2c23; /* the voucher lying on it, always a shade lifted */
+	--color-ink: #ece6da; /* bone — what is printed on the stock */
+	--color-muted: #9bafa5;
+	--color-brand: #8fdca8; /* the same green, lit: links, codes, anything live */
+	--color-stamp: #e97a62; /* rubber stamp, and nothing else */
+	--color-rule: #27473c; /* hairlines, borders, perforations */
 
 	--font-display: 'Changa', system-ui, sans-serif;
 	--font-body: 'Readex Pro', system-ui, sans-serif;
@@ -22,18 +23,18 @@
 }
 
 html {
-	background: var(--color-paper);
+	background: var(--color-ground);
 }
 
 body {
 	font-family: var(--font-body);
 	color: var(--color-ink);
 	min-height: 100vh;
-	/* the faint blue-grey ruling of a ledger sheet, at the edge of visibility */
+	/* the faint ruling of a ledger sheet, at the edge of visibility */
 	background-image: repeating-linear-gradient(
 		to bottom,
 		transparent 0 31px,
-		rgba(12, 74, 58, 0.045) 31px 32px
+		rgba(236, 230, 218, 0.035) 31px 32px
 	);
 }
 
@@ -53,23 +54,28 @@ a.ticket:hover,
 label.ticket:hover,
 .ticket:focus-within {
 	border-color: var(--color-brand);
-	box-shadow: 3px 3px 0 var(--color-rule);
+	box-shadow: 3px 3px 0 color-mix(in srgb, var(--color-brand) 32%, transparent);
 }
 
-/* Chosen: the voucher is countersigned in the company's ink. */
+/* Chosen: the voucher you picked turns back into paper. */
 .ticket[data-on='true'] {
-	background: var(--color-brand);
-	border-color: var(--color-brand);
-	color: var(--color-card);
-	box-shadow: 3px 3px 0 var(--color-ink);
+	background: var(--color-ink);
+	border-color: var(--color-ink);
+	color: var(--color-ground);
+	box-shadow: 3px 3px 0 var(--color-brand);
 }
 .ticket[data-on='true'] .text-muted,
 .ticket[data-on='true'] .label,
 .ticket[data-on='true'] .text-ink {
-	color: color-mix(in srgb, var(--color-card) 78%, transparent);
+	color: color-mix(in srgb, var(--color-ground) 72%, transparent);
 }
 .ticket[data-on='true'] .perf {
-	border-top-color: color-mix(in srgb, var(--color-card) 45%, transparent);
+	border-top-color: color-mix(in srgb, var(--color-ground) 35%, transparent);
+}
+/* the punched holes always show the surface behind the voucher, whichever way it is printed */
+.ticket[data-on='true'] .perf::before,
+.ticket[data-on='true'] .perf::after {
+	border-color: var(--color-ink);
 }
 
 /* ── The perforation ──────────────────────────────────────────────────────
@@ -88,7 +94,7 @@ label.ticket:hover,
 	height: 15px;
 	border: 1px solid var(--color-rule);
 	border-radius: 50%;
-	background: var(--color-paper);
+	background: var(--color-ground);
 }
 .perf::before {
 	left: -8px;
@@ -111,7 +117,6 @@ label.ticket:hover,
 	line-height: 1.4;
 	text-transform: uppercase;
 	transform: rotate(-3.5deg);
-	mix-blend-mode: multiply;
 	animation: stamped 260ms cubic-bezier(0.2, 1.4, 0.5, 1) both;
 }
 .stamp[data-tone='done'] {
@@ -132,7 +137,7 @@ label.ticket:hover,
 .btn {
 	display: inline-block;
 	background: var(--color-brand);
-	color: var(--color-card);
+	color: var(--color-ground);
 	font-family: var(--font-display);
 	font-weight: 700;
 	text-align: center;
@@ -148,7 +153,7 @@ label.ticket:hover,
 .btn:hover {
 	background: var(--color-ink);
 	border-color: var(--color-ink);
-	box-shadow: 3px 3px 0 var(--color-rule);
+	box-shadow: 3px 3px 0 var(--color-brand);
 }
 
 .btn-quiet {
@@ -164,7 +169,7 @@ label.ticket:hover,
 
 .field {
 	width: 100%;
-	background: #fff;
+	background: #071812;
 	border: 1px solid var(--color-rule);
 	padding: 0.6rem 0.8rem;
 	color: var(--color-ink);

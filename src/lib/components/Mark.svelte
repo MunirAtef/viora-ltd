@@ -12,5 +12,5 @@
 		<circle cx="31" cy="12" r="3.5" fill="#000" />
 	</mask>
 	<rect x="1" y="0" width="30" height="24" fill="currentColor" mask="url(#{id})" />
-	<path d="M10 6.5 16 17.5 22 6.5" fill="none" stroke="var(--color-card)" stroke-width="3" />
+	<path d="M10 6.5 16 17.5 22 6.5" fill="none" stroke="var(--color-ground)" stroke-width="3" />
 </svg>

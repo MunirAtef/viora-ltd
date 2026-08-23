@@ -31,7 +31,7 @@
 			{#each data.countries as c (c.code)}
 				<a
 					href="/buy/{data.primary?.slug}/{c.code}"
-					class="flex items-center gap-3 border-b border-rule px-5 py-4 transition-colors hover:bg-brand hover:text-card"
+					class="flex items-center gap-3 border-b border-rule px-5 py-4 transition-colors hover:bg-brand hover:text-ground"
 				>
 					<img
 						src="https://flagcdn.com/w80/{c.code.toLowerCase()}.png"

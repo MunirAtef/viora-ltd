@@ -33,7 +33,7 @@
 	afterNavigate(() => (menu = false));
 </script>
 
-<header class="no-print sticky top-0 z-20 border-b border-rule bg-paper/90 backdrop-blur">
+<header class="no-print sticky top-0 z-20 border-b border-rule bg-ground/90 backdrop-blur">
 	<nav class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-5 sm:py-4">
 		<a href="/" class="flex min-w-0 items-center gap-2.5 text-brand">
 			<Mark size={34} />
@@ -87,7 +87,7 @@
 			</summary>
 
 			<div
-				class="absolute end-0 top-full z-30 mt-3 w-56 border border-rule bg-card p-2 shadow-[4px_4px_0_var(--color-ink)]"
+				class="absolute end-0 top-full z-30 mt-3 w-56 border border-rule bg-card p-2 shadow-[4px_4px_0_var(--color-rule)]"
 			>
 				{#each items as item (item.href)}
 					<a
