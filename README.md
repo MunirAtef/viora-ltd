@@ -24,8 +24,9 @@ podman compose up -d --build
 podman compose exec app node scripts/seed.js   # once: apps, countries, starting prices
 ```
 
-Later deploys are one command — `./update.sh` pulls, rebuilds, restarts, waits for the app to
-answer, and prunes the images the old build left behind.
+Later deploys are one command — `./pull_and_update.sh` pulls, rebuilds and recreates the app
+container, waits for it to answer, and prunes the images the old build left behind. The database
+container is not touched, so it is safe on a live deployment.
 
 The compose project name is pinned to `viora_charging_system` in `compose.yaml`, which is what
 the live containers, network and `pgdata` volume are named after. It is deliberately not the
