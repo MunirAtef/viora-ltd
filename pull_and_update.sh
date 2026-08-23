@@ -60,11 +60,18 @@ else
 	git --no-pager log --oneline "$before"..HEAD
 fi
 
-# Remove the app container by hand rather than with `up --force-recreate`: podman-compose 1.0.x
-# implements that flag by taking the whole project down first, which stops the database too.
-# Both name spellings are tried because podman-compose joins with _ and docker compose with -.
+# podman-compose 1.0.x never recreates a container: on a name clash it prints an error and falls
+# back to `podman start`, so the old container keeps the port mapping and environment it was
+# created with and a rebuilt image is simply ignored. Removing it here is what makes `up` build a
+# new one. (`up --force-recreate` is not the answer — on 1.0.x it takes the whole project down,
+# database included.) Both name spellings appear because podman-compose joins with _ and docker
+# compose with -; errors are deliberately not silenced, a failed removal must stop the deploy.
 echo "› removing the old app container"
-podman rm -f "${COMPOSE_PROJECT_NAME}_app_1" "${COMPOSE_PROJECT_NAME}-app-1" 2>/dev/null || true
+for name in "${COMPOSE_PROJECT_NAME}_app_1" "${COMPOSE_PROJECT_NAME}-app-1"; do
+	if podman container exists "$name"; then
+		podman rm -f "$name"
+	fi
+done
 
 # A no-op when the database is already up, and a plain start off the existing volume when it is
 # not — this does not depend on how a given compose version resolves depends_on for one service.
@@ -83,7 +90,9 @@ i=0
 until curl -fsS -o /dev/null "http://127.0.0.1:$port/"; do
 	i=$((i + 1))
 	[ "$i" -lt 30 ] || {
-		echo "app did not come up — podman compose logs app"
+		echo "app did not answer on :$port after 60s"
+		echo "  podman compose logs app"
+		echo "  podman port ${COMPOSE_PROJECT_NAME}_app_1   # published port must match APP_PORT"
 		exit 1
 	}
 	sleep 2
