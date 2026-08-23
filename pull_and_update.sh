@@ -22,14 +22,29 @@ cd "$(dirname "$0")"
 	exit 1
 }
 
-# The live database hangs off the project name pinned in compose.yaml, not off this directory's
-# name. If that volume is missing, compose is about to build a second, empty database instead of
-# using the real one — stop before that happens.
-project=$(sed -n 's/^name: *//p' compose.yaml | head -1)
-podman volume exists "${project}_pgdata" || {
-	echo "no ${project}_pgdata volume — compose would create an empty database."
+# The live containers, network and volume all hang off the compose project name, not off this
+# directory's name. podman-compose only learned the top-level `name:` key in 1.0.7, so exporting
+# it is what actually holds on older ones — without it the project would fall back to the
+# directory name and compose would build a second, empty database beside the real one.
+COMPOSE_PROJECT_NAME=$(sed -n 's/^name: *//p' compose.yaml | head -1)
+export COMPOSE_PROJECT_NAME
+
+podman volume exists "${COMPOSE_PROJECT_NAME}_pgdata" || {
+	echo "no ${COMPOSE_PROJECT_NAME}_pgdata volume — compose would create an empty database."
 	echo "check 'name:' in compose.yaml against 'podman volume ls', or run the first deploy with:"
 	echo "  podman compose up -d --build"
+	exit 1
+}
+
+# compose substitutes these out of .env and dies with a Python traceback when one is absent
+missing=
+for key in ORIGIN POSTGRES_PASSWORD; do
+	grep -qE "^${key}=." .env || missing="$missing $key"
+done
+[ -z "$missing" ] || {
+	echo ".env is missing:$missing"
+	echo "the previous checkout's .env has them — copy that file over rather than rebuilding it,"
+	echo "the database password in it is the one the live volume was initialised with."
 	exit 1
 }
 

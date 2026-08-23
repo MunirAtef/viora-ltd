@@ -31,9 +31,12 @@ container is not touched, so it is safe on a live deployment.
 The compose project name is pinned to `viora_charging_system` in `compose.yaml`, which is what
 the live containers, network and `pgdata` volume are named after. It is deliberately not the
 directory name: renaming the checkout would otherwise make compose build a second, empty
-database next to the real one. To restart only the app against the database already running:
+database next to the real one. podman-compose only reads the top-level `name:` key from 1.0.7
+onwards, so `pull_and_update.sh` also exports it as `COMPOSE_PROJECT_NAME` — on an older one,
+run compose by hand the same way:
 
 ```bash
+export COMPOSE_PROJECT_NAME=viora_charging_system
 podman compose ps                        # must list the existing viora_charging_system_* containers
 podman compose up -d --build app
 ```
