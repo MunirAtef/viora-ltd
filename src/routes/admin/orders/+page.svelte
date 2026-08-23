@@ -12,14 +12,14 @@
 
 <div class="mx-auto max-w-5xl space-y-6 px-5 py-12">
 	<div>
-		<a href="/admin" class="text-sm text-muted hover:text-white">{m.common.arrow} {m.admin.title}</a>
+		<a href="/admin" class="text-sm text-muted hover:text-brand">{m.common.arrow} {m.admin.title}</a>
 		<h1 class="mt-3 font-display text-2xl sm:text-3xl">{m.admin.orders.title}</h1>
 	</div>
 
 	<div class="flex flex-wrap gap-2 text-sm">
 		<a
 			href="/admin/orders"
-			class="border px-3 py-1 {data.filter ? 'border-edge text-muted' : 'border-gem text-gem'}"
+			class="border px-3 py-1 {data.filter ? 'border-rule text-muted' : 'border-brand text-brand'}"
 		>
 			{m.admin.orders.all}
 		</a>
@@ -27,8 +27,8 @@
 			<a
 				href="/admin/orders?status={key}"
 				class="border px-3 py-1 {data.filter === key
-					? 'border-gem text-gem'
-					: 'border-edge text-muted'}"
+					? 'border-brand text-brand'
+					: 'border-rule text-muted'}"
 			>
 				{label} <span class="tabular">{data.counts[key] ?? 0}</span>
 			</a>
@@ -41,8 +41,8 @@
 		</p>
 	{/if}
 
-	<details class="facet p-5">
-		<summary class="cursor-pointer text-sm text-gem">{m.admin.orders.create}</summary>
+	<details class="ticket p-5">
+		<summary class="cursor-pointer text-sm text-brand">{m.admin.orders.create}</summary>
 		<p class="mt-2 text-xs text-muted">{m.admin.orders.createNote}</p>
 		<form method="POST" action="?/create" class="mt-4 grid gap-3 sm:grid-cols-3">
 			<label class="block">
@@ -118,31 +118,31 @@
 				<input name="note" class="field mt-1" />
 			</label>
 			<div class="sm:col-span-3">
-				<button class="bg-gold px-5 py-2.5 font-semibold text-ink hover:bg-white">
+				<button class="btn">
 					{m.common.add}
 				</button>
 			</div>
 		</form>
 	</details>
 
-	<div class="divide-y divide-edge/60 border border-edge/60">
+	<div class="divide-y divide-edge/60 border border-rule/60">
 		{#each data.orders as o (o.ref)}
 			<div class="px-4 py-3 text-sm">
 				<div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-					<a href="/orders/{o.ref}" class="tabular w-28 text-muted hover:text-gem">{o.ref}</a>
+					<a href="/orders/{o.ref}" class="tabular w-28 text-muted hover:text-brand">{o.ref}</a>
 					<span class="min-w-0 flex-1 basis-full sm:basis-auto">
 						<span class="block">{o.app} · <span class="tabular">ID {o.player_id}</span></span>
 						<span class="block text-xs text-muted" dir="ltr">{o.email ?? o.phone}</span>
 					</span>
-					<a href="/admin/countries/{o.code}" class="w-24 truncate hover:text-gem">
+					<a href="/admin/countries/{o.code}" class="w-24 truncate hover:text-brand">
 						{flag(o.code)}
 						{countryName(o.code, data.lang)}
 					</a>
-					<span class="tabular w-28 text-gold">{o.amount} {o.currency}</span>
+					<span class="amount w-28 text-ink">{o.amount} {o.currency}</span>
 					<span class="text-xs sm:w-40">
 						{m.status[o.status as Status]}
 						{#if o.has_proof}
-							· <a href="/orders/{o.ref}/proof" target="_blank" rel="noopener" class="text-gem">
+							· <a href="/orders/{o.ref}/proof" target="_blank" rel="noopener" class="text-brand">
 								{m.admin.orders.proof}
 							</a>
 						{/if}
@@ -151,7 +151,7 @@
 
 				{#if NEXT[o.status as Status]?.length}
 					<details class="mt-2">
-						<summary class="cursor-pointer text-xs text-gem">{m.admin.orders.update}</summary>
+						<summary class="cursor-pointer text-xs text-brand">{m.admin.orders.update}</summary>
 						<form method="POST" action="?/advance" class="mt-2 grid gap-2 sm:flex sm:flex-wrap sm:items-end">
 							<input type="hidden" name="ref" value={o.ref} />
 							<label class="block">
@@ -179,7 +179,7 @@
 								<span class="text-xs text-muted">{m.admin.orders.note}</span>
 								<input name="note" value={o.note ?? ''} class="field py-1" />
 							</label>
-							<button class="border border-edge px-4 py-1.5 hover:border-gem">{m.common.save}</button>
+							<button class="border border-rule px-4 py-1.5 hover:border-brand">{m.common.save}</button>
 						</form>
 					</details>
 				{/if}

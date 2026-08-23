@@ -2,7 +2,6 @@
 	import { page } from '$app/state';
 	import AppIcon from '$lib/components/AppIcon.svelte';
 	import BankAccounts from '$lib/components/BankAccounts.svelte';
-	import Gem from '$lib/components/Gem.svelte';
 	import { countryName } from '$lib/countries';
 	import { t } from '$lib/i18n';
 	let { data, form } = $props();
@@ -16,7 +15,7 @@
 <svelte:head><title>{m.buy.title(data.app.name, country)} | VIORA DIGITAL LIMITED</title></svelte:head>
 
 <div class="mx-auto max-w-4xl px-5 py-12">
-	<a href="/" class="text-sm text-muted hover:text-white">{m.common.arrow} {m.buy.changeCountry}</a>
+	<a href="/" class="text-sm text-muted hover:text-brand">{m.common.arrow} {m.buy.changeCountry}</a>
 
 	<div class="mt-3 flex items-center gap-3">
 		<img
@@ -28,7 +27,7 @@
 		/>
 		<h1 class="font-display text-2xl sm:text-3xl">
 			{data.app.name} · {country} ·
-			<span class="tabular text-gem">{data.country.currency}</span>
+			<span class="tabular text-brand">{data.country.currency}</span>
 		</h1>
 	</div>
 
@@ -37,8 +36,8 @@
 			<a
 				href="/buy/{a.slug}/{data.country.code}"
 				class="flex items-center gap-2 border px-4 py-1 text-sm {a.slug === data.app.slug
-					? 'border-gem text-gem'
-					: 'border-edge text-muted'}"
+					? 'border-brand text-brand'
+					: 'border-rule text-muted'}"
 			>
 				<AppIcon slug={a.slug} name={a.name} size={18} />
 				{a.name}
@@ -47,12 +46,12 @@
 	</div>
 
 	{#if !data.user}
-		<p class="facet mt-6 p-4 text-sm">
+		<p class="ticket mt-6 p-4 text-sm">
 			<span>
 				{m.buy.mustLogIn}
-				<a href="/login?next={page.url.pathname}" class="text-gem hover:text-white">{m.buy.login}</a>
+				<a href="/login?next={page.url.pathname}" class="text-brand hover:text-ink">{m.buy.login}</a>
 				{m.buy.or}
-				<a href="/register?next={page.url.pathname}" class="text-gem hover:text-white">
+				<a href="/register?next={page.url.pathname}" class="text-brand hover:text-ink">
 					{m.buy.register}
 				</a>
 			</span>
@@ -63,10 +62,10 @@
 		<!-- Ordering is a real sequence, so the steps are numbered. -->
 		<section>
 			<h2 class="font-display text-xl">
-				<span class="tabular text-gem">1</span>
+				<span class="tabular text-brand">1</span>
 				{m.buy.step1(data.app.name)}
 			</h2>
-			<div class="facet mt-3 p-6">
+			<div class="ticket mt-3 p-6">
 				<div class="grid gap-4 md:grid-cols-2">
 					<label class="block">
 						<span class="text-sm text-muted">{m.buy.playerId}</span>
@@ -83,12 +82,13 @@
 
 		<section>
 			<h2 class="font-display text-xl">
-				<span class="tabular text-gem">2</span>
+				<span class="tabular text-brand">2</span>
 				{m.buy.step2}
 			</h2>
 			<div class="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
 				{#each data.quotas as q (q.id)}
-					<label class="facet block cursor-pointer p-4 text-center" data-on={selected === q.id}>
+					<!-- the voucher: what you get above the tear, what it costs below it -->
+					<label class="ticket block cursor-pointer text-center" data-on={selected === q.id}>
 						<span class="block">
 							<input
 								type="radio"
@@ -97,15 +97,17 @@
 								bind:group={selected}
 								class="sr-only"
 							/>
-							<Gem size={18} class="mx-auto text-gem" />
-							<span class="tabular mt-2 block font-semibold">{q.coins.toLocaleString('en')}</span>
-							<span class="tabular mt-2 block text-gold">
-								{q.price}
-								<span class="text-xs text-muted">{data.country.currency}</span>
+							<span class="block px-3 pt-4 pb-3">
+								<span class="amount block text-xl leading-none">{q.coins.toLocaleString('en')}</span>
+								<span class="label mt-1.5 block">{m.common.coins}</span>
 							</span>
-							{#if q.old_price}
-								<span class="tabular block text-xs text-muted line-through">{q.old_price}</span>
-							{/if}
+							<span class="perf block px-3 py-3">
+								<span class="amount block text-lg leading-none">{q.price}</span>
+								<span class="label mt-1 block">{data.country.currency}</span>
+								{#if q.old_price}
+									<span class="tabular mt-1 block text-xs text-muted line-through">{q.old_price}</span>
+								{/if}
+							</span>
 						</span>
 					</label>
 				{:else}
@@ -116,16 +118,16 @@
 
 		<section>
 			<h2 class="font-display text-xl">
-				<span class="tabular text-gem">3</span>
+				<span class="tabular text-brand">3</span>
 				{m.buy.step3}
 			</h2>
-			<div class="facet mt-3 p-6">
+			<div class="ticket mt-3 p-6">
 				<div class="flex flex-wrap items-center justify-between gap-4">
 					<p class="text-sm text-muted">
 						{#if chosen}
-							<span class="tabular text-lg text-white">{chosen.coins.toLocaleString('en')}</span>
+							<span class="amount text-lg text-ink">{chosen.coins.toLocaleString('en')}</span>
 							{m.common.coins} · {m.buy.totalIs}
-							<span class="tabular text-lg text-gold">
+							<span class="amount text-lg text-ink">
 								{chosen.price}
 								{data.country.currency}
 							</span>
@@ -133,22 +135,22 @@
 							{m.buy.chooseFirst}
 						{/if}
 					</p>
-					<button class="bg-gold px-10 py-3 font-semibold text-ink hover:bg-white">{m.buy.pay}</button>
+					<button class="btn">{m.buy.pay}</button>
 				</div>
 
-				<div class="mt-6 border-t border-edge/60 pt-4">
+				<div class="mt-6 border-t border-rule/60 pt-4">
 					<h3 class="text-sm">{m.buy.bankTitle}</h3>
 					<p class="mt-1 text-xs text-muted">{m.buy.bankNote}</p>
 					<div class="mt-3"><BankAccounts /></div>
 				</div>
 
-				<label class="mt-6 block border-t border-edge/60 pt-4">
+				<label class="mt-6 block border-t border-rule/60 pt-4">
 					<span class="text-sm">{m.buy.proof}</span>
 					<input
 						type="file"
 						name="proof"
 						accept="image/png,image/jpeg,image/webp"
-						class="mt-2 block w-full text-sm text-muted file:me-3 file:border file:border-edge file:bg-transparent file:px-4 file:py-1.5 file:text-sm file:text-white hover:file:border-gem"
+						class="mt-2 block w-full text-sm text-muted file:me-3 file:border file:border-rule file:bg-transparent file:px-4 file:py-1.5 file:text-sm file:text-ink hover:file:border-brand"
 					/>
 					<span class="mt-2 block text-xs text-muted">{m.buy.proofNote}</span>
 				</label>
@@ -157,16 +159,16 @@
 					<input type="checkbox" name="terms" value="1" required class="mt-1" />
 					<span>
 						{m.buy.agree}
-						<a href="/legal/terms" class="text-gem hover:text-white">{m.buy.terms}</a>
+						<a href="/legal/terms" class="text-brand hover:text-ink">{m.buy.terms}</a>
 						{m.buy.and}
-						<a href="/legal/refund" class="text-gem hover:text-white">{m.buy.refund}</a
+						<a href="/legal/refund" class="text-brand hover:text-ink">{m.buy.refund}</a
 						>{m.buy.agreeTail}
 					</span>
 				</label>
 				<p class="mt-3 text-xs text-muted">
 					{m.buy.finalPrice(data.country.currency)}<a
 						href="/legal/delivery"
-						class="text-gem hover:text-white">{m.buy.deliveryPolicy}</a
+						class="text-brand hover:text-ink">{m.buy.deliveryPolicy}</a
 					>{m.buy.payLater}
 				</p>
 			</div>

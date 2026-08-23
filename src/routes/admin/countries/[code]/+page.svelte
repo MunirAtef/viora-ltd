@@ -16,11 +16,11 @@
 
 <div class="mx-auto max-w-4xl space-y-12 px-5 py-12">
 	<div>
-		<a href="/admin" class="text-sm text-muted hover:text-white">{m.common.arrow} {c.back}</a>
+		<a href="/admin" class="text-sm text-muted hover:text-brand">{m.common.arrow} {c.back}</a>
 		<h1 class="mt-3 flex flex-wrap items-center gap-3 font-display text-2xl sm:text-3xl">
 			<span>{flag(data.country.code)}</span>
 			<span>{countryName(data.country.code, data.lang)}</span>
-			<span class="tabular text-gem">{data.country.currency}</span>
+			<span class="tabular text-brand">{data.country.currency}</span>
 		</h1>
 	</div>
 
@@ -39,8 +39,8 @@
 				<a
 					href="?app={a.slug}"
 					class="border px-4 py-1 text-sm {a.slug === data.app.slug
-						? 'border-gem text-gem'
-						: 'border-edge text-muted'}"
+						? 'border-brand text-brand'
+						: 'border-rule text-muted'}"
 				>
 					{a.name}
 				</a>
@@ -50,7 +50,7 @@
 		<form
 			method="POST"
 			action={act('addQuota')}
-			class="facet mt-3 flex flex-wrap items-end gap-3 p-5"
+			class="ticket mt-3 flex flex-wrap items-end gap-3 p-5"
 		>
 			<label class="w-28 sm:w-32">
 				<span class="text-xs text-muted">{c.coins}</span>
@@ -72,12 +72,12 @@
 				<span class="text-xs text-muted">{c.oldPrice}</span>
 				<input name="old_price" type="number" step="0.01" dir="ltr" class="field mt-1" />
 			</label>
-			<button class="bg-gold px-5 py-2.5 font-semibold text-ink hover:bg-white">
+			<button class="btn">
 				{c.addTo(data.app.name)}
 			</button>
 		</form>
 
-		<div class="mt-4 divide-y divide-edge/60 border border-edge/60">
+		<div class="mt-4 divide-y divide-edge/60 border border-rule/60">
 			{#each data.quotas as q (q.id)}
 				<form
 					method="POST"
@@ -107,11 +107,11 @@
 						dir="ltr"
 						class="field w-24 py-1 sm:w-28"
 					/>
-					<button class="border border-edge px-3 py-1 hover:border-gem">{m.common.save}</button>
+					<button class="border border-rule px-3 py-1 hover:border-brand">{m.common.save}</button>
 					{#if q.price !== null}
 						<button
 							formaction={act('removeQuota')}
-							class="border border-edge px-3 py-1 text-muted hover:border-red-400 hover:text-red-300"
+							class="border border-rule px-3 py-1 text-muted hover:border-red-400 hover:text-red-300"
 						>
 							{m.common.remove}
 						</button>
@@ -125,7 +125,7 @@
 
 	<section>
 		<h2 class="font-display text-xl">{c.ordersTitle}</h2>
-		<div class="mt-3 divide-y divide-edge/60 border border-edge/60">
+		<div class="mt-3 divide-y divide-edge/60 border border-rule/60">
 			{#each data.orders as o (o.ref)}
 				<a href="/orders/{o.ref}" class="flex flex-wrap items-center gap-4 px-4 py-3 text-sm">
 					<span class="tabular w-28 text-muted">{o.ref}</span>
@@ -133,7 +133,7 @@
 						<span class="block">{o.app} · <span class="tabular">ID {o.player_id}</span></span>
 						<span class="block text-xs text-muted" dir="ltr">{o.email ?? '—'}</span>
 					</span>
-					<span class="tabular w-28 text-gold">{o.amount} {o.currency}</span>
+					<span class="amount w-28 text-ink">{o.amount} {o.currency}</span>
 					<span class="text-xs text-muted sm:w-40">{m.status[o.status as Status]}</span>
 				</a>
 			{:else}

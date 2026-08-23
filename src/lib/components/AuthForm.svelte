@@ -26,7 +26,7 @@
 <div class="mx-auto max-w-md px-5 py-16">
 	<h1 class="font-display text-3xl">{title}</h1>
 
-	<form method="POST" class="facet mt-6 p-6">
+	<form method="POST" class="ticket mt-6 p-6">
 		<div class="space-y-4">
 			{#if withName}
 				<label class="block">
@@ -65,9 +65,9 @@
 				</p>
 			{/if}
 
-			<button class="w-full bg-gold py-3 font-semibold text-ink hover:bg-white">{cta}</button>
+			<button class="btn w-full">{cta}</button>
 			<p class="text-center text-sm text-muted">
-				<a href={altHref} class="text-gem hover:text-white">{altText}</a>
+				<a href={altHref} class="text-brand hover:text-ink">{altText}</a>
 			</p>
 		</div>
 	</form>

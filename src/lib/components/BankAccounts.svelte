@@ -6,7 +6,7 @@
 <div class="grid gap-5 sm:grid-cols-3" dir="ltr">
 	{#each contact.banks as bank (bank.region)}
 		<dl class="text-xs leading-snug">
-			<p class="mb-1 font-semibold text-gem">{bank.region}</p>
+			<p class="mb-1 font-semibold text-brand">{bank.region}</p>
 			{#each bank.rows as [key, value] (key)}
 				<div class="mt-1">
 					<dt class="text-muted">{key}</dt>

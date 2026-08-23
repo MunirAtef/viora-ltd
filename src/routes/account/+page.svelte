@@ -21,7 +21,7 @@
 	<h2 class="mt-10 mb-4 font-display text-xl">{m.account.myOrders}</h2>
 	<div class="space-y-3">
 		{#each data.orders as o (o.ref)}
-			<a href="/orders/{o.ref}" class="facet flex flex-wrap items-center justify-between gap-4 p-4">
+			<a href="/orders/{o.ref}" class="ticket flex flex-wrap items-center justify-between gap-4 p-4">
 				<span>
 					<span class="tabular block text-sm text-muted">
 						{o.ref} · {o.app} · {countryName(o.country_code, data.lang)}
@@ -29,15 +29,15 @@
 					<span class="mt-1 block">
 						<span class="tabular font-semibold">{o.coins.toLocaleString('en')}</span>
 						{m.common.coins} ·
-						<span class="tabular text-gold">{o.amount} {o.currency}</span>
+						<span class="amount text-ink">{o.amount} {o.currency}</span>
 					</span>
 					<span class="tabular mt-1 block text-xs text-muted">ID {o.player_id}</span>
 				</span>
-				<span class="border border-edge px-3 py-1 text-sm">{m.status[o.status as Status]}</span>
+				<span class="border border-rule px-3 py-1 text-sm">{m.status[o.status as Status]}</span>
 			</a>
 		{:else}
 			<p class="text-muted">
-				{m.account.empty} <a href="/" class="text-gem">{m.account.start}</a>
+				{m.account.empty} <a href="/" class="text-brand">{m.account.start}</a>
 			</p>
 		{/each}
 	</div>

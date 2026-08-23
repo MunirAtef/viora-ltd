@@ -118,7 +118,7 @@
 			onclick={toggle}
 			aria-label={m.calendar}
 			aria-expanded={open}
-			class="border border-s-0 border-edge px-3 text-muted hover:border-gem hover:text-gem"
+			class="border border-s-0 border-rule px-3 text-muted hover:border-brand hover:text-brand"
 		>
 			<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none">
 				<rect x="2" y="3.5" width="14" height="12" stroke="currentColor" stroke-width="1.4" />
@@ -128,14 +128,14 @@
 
 		{#if open}
 			<div
-				class="absolute end-0 top-full z-30 mt-1 w-[20rem] border border-edge bg-plum p-3 shadow-2xl"
+				class="absolute end-0 top-full z-30 mt-1 w-[20rem] border border-rule bg-card p-3 shadow-[4px_4px_0_var(--color-rule)]"
 			>
 				<div class="flex items-center gap-2">
 					<button
 						type="button"
 						onclick={() => shift(-1)}
 						aria-label={m.prevMonth}
-						class="border border-edge px-2 py-1 text-muted hover:border-gem hover:text-gem">‹</button
+						class="border border-rule px-2 py-1 text-muted hover:border-brand hover:text-brand">‹</button
 					>
 					<select bind:value={view.mo} class="field flex-1 px-2 py-1 text-sm">
 						{#each months as month, i (month)}
@@ -151,7 +151,7 @@
 						type="button"
 						onclick={() => shift(1)}
 						aria-label={m.nextMonth}
-						class="border border-edge px-2 py-1 text-muted hover:border-gem hover:text-gem">›</button
+						class="border border-rule px-2 py-1 text-muted hover:border-brand hover:text-brand">›</button
 					>
 				</div>
 
@@ -168,9 +168,9 @@
 							type="button"
 							onclick={() => setDay(day)}
 							class="tabular py-1.5 text-sm hover:bg-edge {on
-								? 'bg-gem font-semibold text-ink'
+								? 'bg-brand font-semibold text-ink'
 								: isToday
-									? 'text-gold'
+									? 'text-brand'
 									: ''}"
 						>
 							{day}
@@ -178,7 +178,7 @@
 					{/each}
 				</div>
 
-				<div class="mt-3 flex items-center gap-2 border-t border-edge/60 pt-3">
+				<div class="mt-3 flex items-center gap-2 border-t border-rule/60 pt-3">
 					<select
 						value={base().h}
 						onchange={(e) => setTime(Number(e.currentTarget.value), base().mi)}
@@ -199,20 +199,20 @@
 					<button
 						type="button"
 						onclick={() => set(today.y, today.mo, today.d, now.getHours(), now.getMinutes())}
-						class="border border-edge px-3 py-1 text-xs text-muted hover:border-gem hover:text-gem"
+						class="border border-rule px-3 py-1 text-xs text-muted hover:border-brand hover:text-brand"
 						>{m.now}</button
 					>
 					<button
 						type="button"
 						onclick={() => (open = false)}
-						class="ms-auto bg-gold px-3 py-1 text-xs font-semibold text-ink hover:bg-white"
+						class="btn ms-auto px-3 py-1 text-xs"
 						>{m.done}</button
 					>
 				</div>
 			</div>
 		{/if}
 	</div>
-	<span class="mt-1 block text-xs {reading ? 'text-gem' : 'text-muted'}">
+	<span class="mt-1 block text-xs {reading ? 'text-brand' : 'text-muted'}">
 		{reading ?? (value ? '—' : '')}
 	</span>
 </div>

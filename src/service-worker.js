@@ -10,8 +10,8 @@ sw.addEventListener('push', (event) => {
 	event.waitUntil(
 		sw.registration.showNotification(data.title ?? 'VIORA DIGITAL LIMITED', {
 			body: data.body ?? '',
-			icon: '/logo-mark.png',
-			badge: '/logo-mark.png',
+			icon: '/icon-192.png',
+			badge: '/icon-192.png',
 			dir: 'rtl',
 			lang: 'ar',
 			// same tag replaces an earlier notification about the same order instead of stacking

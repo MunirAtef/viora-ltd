@@ -24,10 +24,10 @@
 
 <div class="mx-auto max-w-3xl px-5 py-12 print:max-w-full print:p-0">
 	<div class="no-print mb-4 flex flex-wrap items-center justify-between gap-3">
-		<a href="/orders/{o.ref}" class="text-sm text-muted hover:text-white">← Order</a>
+		<a href="/orders/{o.ref}" class="text-sm text-muted hover:text-brand">← Order</a>
 		<button
 			onclick={() => window.print()}
-			class="bg-gold px-6 py-2 text-sm font-semibold text-ink hover:bg-white"
+			class="btn text-sm"
 		>
 			Print invoice
 		</button>
@@ -37,7 +37,7 @@
 	<article class="paper bg-white p-6 text-black sm:p-10 print:p-6" dir="ltr">
 		<header class="flex flex-wrap items-start justify-between gap-6">
 			<div class="flex items-center gap-3">
-				<img src="/logo-mark.png" alt="" width="56" height="56" class="h-14 w-14 rounded-full" />
+				<img src="/mark.svg" alt="" width="56" height="42" class="h-10 w-14" />
 				<div>
 					<p class="font-display text-xl tracking-[0.12em]">VIORA DIGITAL LIMITED</p>
 					<p class="mt-1 text-xs text-neutral-500">Digital services</p>
@@ -58,7 +58,7 @@
 
 		<section class="mt-8 grid grid-cols-2 gap-6 sm:mt-10 sm:grid-cols-4 print:mt-6 print:gap-4">
 			<div>
-				<h2 class="text-sm text-[#0d7a72]">Bill To</h2>
+				<h2 class="text-sm text-[#0c4a3a]">Bill To</h2>
 				{#if o.name}<p class="mt-1 text-sm">{o.name}</p>{/if}
 				<p class="text-sm break-all text-neutral-600">{o.email ?? '—'}</p>
 				<p class="tabular text-sm text-neutral-600">{o.phone}</p>
@@ -67,17 +67,17 @@
 				</p>
 			</div>
 			<div>
-				<h2 class="text-sm text-[#0d7a72]">Date of Issue</h2>
+				<h2 class="text-sm text-[#0c4a3a]">Date of Issue</h2>
 				<p class="tabular mt-1 text-sm">{day(o.delivered_at)}</p>
-				<h2 class="mt-3 text-sm text-[#0d7a72]">Order Date</h2>
+				<h2 class="mt-3 text-sm text-[#0c4a3a]">Order Date</h2>
 				<p class="tabular mt-1 text-sm">{day(o.created_at)}</p>
 			</div>
 			<div>
-				<h2 class="text-sm text-[#0d7a72]">Invoice Number</h2>
+				<h2 class="text-sm text-[#0c4a3a]">Invoice Number</h2>
 				<p class="tabular mt-1 text-sm">{o.ref}</p>
 			</div>
 			<div class="text-right">
-				<h2 class="text-sm text-[#0d7a72]">Amount Paid ({o.currency})</h2>
+				<h2 class="text-sm text-[#0c4a3a]">Amount Paid ({o.currency})</h2>
 				<p class="tabular mt-1 text-3xl print:text-2xl">{Number(o.amount).toFixed(2)}</p>
 			</div>
 		</section>
@@ -144,7 +144,7 @@
 			<div class="mt-3 grid gap-5 sm:grid-cols-3 print:mt-2 print:gap-4">
 				{#each contact.banks as bank (bank.region)}
 					<dl class="text-[11px] leading-snug text-neutral-600 print:text-[10px]">
-						<p class="mb-1 font-semibold text-[#0d7a72]">{bank.region}</p>
+						<p class="mb-1 font-semibold text-[#0c4a3a]">{bank.region}</p>
 						{#each bank.rows as [key, value] (key)}
 							<div class="mt-1 print:mt-0.5">
 								<dt class="text-neutral-500">{key}</dt>

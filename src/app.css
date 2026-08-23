@@ -1,57 +1,222 @@
 @import 'tailwindcss';
 
-@theme {
-	--color-ink: #150e1e;
-	--color-plum: #1e1430;
-	--color-surface: #2a1c3f;
-	--color-edge: #453064;
-	--color-gem: #4de3d0;
-	--color-gold: #f5b544;
-	--color-muted: #a394bb;
+/* VIORA — the prepaid voucher.
+   What we sell has a paper ancestor: the recharge card you buy at a counter, tear along the
+   perforation and keep the stub of. That is the whole design language — security paper, a
+   printed voucher lying on it, a typewritten data layer, and a rubber stamp for anything the
+   company has confirmed with its own hand. Nothing here is decorative; every device says
+   something about where an order stands. */
 
-	--font-display: 'Zain', system-ui, sans-serif;
-	--font-body: 'IBM Plex Sans Arabic', system-ui, sans-serif;
-	--font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+@theme {
+	--color-paper: #ede9e0; /* the desk: warm grey security paper */
+	--color-card: #fbf9f4; /* the voucher lying on it, always lighter than the desk */
+	--color-ink: #17181c;
+	--color-muted: #5e594d;
+	--color-brand: #0c4a3a; /* bottle green — the company's own ink */
+	--color-stamp: #b33326; /* rubber stamp, and nothing else */
+	--color-rule: #cfc8b8; /* hairlines, borders, perforations */
+
+	--font-display: 'Changa', system-ui, sans-serif;
+	--font-body: 'Readex Pro', system-ui, sans-serif;
+	--font-mono: 'Courier Prime', ui-monospace, monospace;
 }
 
 html {
-	background: var(--color-ink);
+	background: var(--color-paper);
 }
 
 body {
 	font-family: var(--font-body);
-	color: white;
+	color: var(--color-ink);
 	min-height: 100vh;
-	/* two cool light sources, like a stone lit from above */
-	background:
-		radial-gradient(90% 60% at 15% -10%, #3d1c5c 0%, transparent 60%),
-		radial-gradient(70% 50% at 95% 0%, #2b2f6b 0%, transparent 55%), var(--color-ink);
-	background-attachment: fixed;
+	/* the faint blue-grey ruling of a ledger sheet, at the edge of visibility */
+	background-image: repeating-linear-gradient(
+		to bottom,
+		transparent 0 31px,
+		rgba(12, 74, 58, 0.045) 31px 32px
+	);
 }
 
-/* The signature: every panel is a cut stone — two corners chamfered, 1px lit edge. */
-.facet {
-	--cut: polygon(0 14px, 14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+/* ── The voucher ──────────────────────────────────────────────────────────
+   A printed card on the desk: lighter than the ground, one hairline, no radius. */
+.ticket {
 	position: relative;
-	background: var(--color-edge);
-	clip-path: var(--cut);
-	transition: background 150ms ease;
+	background: var(--color-card);
+	border: 1px solid var(--color-rule);
+	transition:
+		border-color 120ms ease,
+		box-shadow 120ms ease;
 }
-.facet::before {
+
+/* Only cards that go somewhere react to the pointer. */
+a.ticket:hover,
+label.ticket:hover,
+.ticket:focus-within {
+	border-color: var(--color-brand);
+	box-shadow: 3px 3px 0 var(--color-rule);
+}
+
+/* Chosen: the voucher is countersigned in the company's ink. */
+.ticket[data-on='true'] {
+	background: var(--color-brand);
+	border-color: var(--color-brand);
+	color: var(--color-card);
+	box-shadow: 3px 3px 0 var(--color-ink);
+}
+.ticket[data-on='true'] .text-muted,
+.ticket[data-on='true'] .label,
+.ticket[data-on='true'] .text-ink {
+	color: color-mix(in srgb, var(--color-card) 78%, transparent);
+}
+.ticket[data-on='true'] .perf {
+	border-top-color: color-mix(in srgb, var(--color-card) 45%, transparent);
+}
+
+/* ── The perforation ──────────────────────────────────────────────────────
+   Where the stub tears off. The punched holes are filled with the desk colour, so this belongs
+   inside a .ticket that sits directly on the page ground — which is everywhere it is used. */
+.perf {
+	position: relative;
+	border-top: 1px dashed var(--color-rule);
+}
+.perf::before,
+.perf::after {
 	content: '';
 	position: absolute;
-	inset: 1px;
-	background: var(--color-surface);
-	clip-path: var(--cut);
+	top: -8px;
+	width: 15px;
+	height: 15px;
+	border: 1px solid var(--color-rule);
+	border-radius: 50%;
+	background: var(--color-paper);
 }
-.facet > * {
-	position: relative;
+.perf::before {
+	left: -8px;
+}
+.perf::after {
+	right: -8px;
 }
 
-.facet:hover,
-.facet:focus-within,
-.facet[data-on='true'] {
-	background: var(--color-gem);
+/* ── The stamp ────────────────────────────────────────────────────────────
+   Reserved for a fact the company has established: paid, delivered, refunded. Never for a
+   wish or a label. Multiply makes the ink sit in the paper rather than on it. */
+.stamp {
+	display: inline-block;
+	padding: 0.15rem 0.7rem 0.2rem;
+	border: 2px solid currentColor;
+	box-shadow: inset 0 0 0 1px currentColor;
+	color: var(--color-stamp);
+	font-family: var(--font-display);
+	font-weight: 700;
+	line-height: 1.4;
+	text-transform: uppercase;
+	transform: rotate(-3.5deg);
+	mix-blend-mode: multiply;
+	animation: stamped 260ms cubic-bezier(0.2, 1.4, 0.5, 1) both;
+}
+.stamp[data-tone='done'] {
+	color: var(--color-brand);
+}
+.stamp[data-tone='void'] {
+	color: var(--color-muted);
+}
+
+@keyframes stamped {
+	from {
+		transform: rotate(-3.5deg) scale(1.7);
+		opacity: 0;
+	}
+}
+
+/* ── Controls ─────────────────────────────────────────────────────────── */
+.btn {
+	display: inline-block;
+	background: var(--color-brand);
+	color: var(--color-card);
+	font-family: var(--font-display);
+	font-weight: 700;
+	text-align: center;
+	border: 1px solid var(--color-brand);
+	transition:
+		background 120ms ease,
+		box-shadow 120ms ease;
+}
+:where(.btn, .btn-quiet) {
+	padding: 0.6rem 1.6rem;
+}
+
+.btn:hover {
+	background: var(--color-ink);
+	border-color: var(--color-ink);
+	box-shadow: 3px 3px 0 var(--color-rule);
+}
+
+.btn-quiet {
+	display: inline-block;
+	background: transparent;
+	color: var(--color-ink);
+	border: 1px solid var(--color-rule);
+	transition: border-color 120ms ease;
+}
+.btn-quiet:hover {
+	border-color: var(--color-brand);
+}
+
+.field {
+	width: 100%;
+	background: #fff;
+	border: 1px solid var(--color-rule);
+	padding: 0.6rem 0.8rem;
+	color: var(--color-ink);
+	font-family: inherit;
+}
+.field:focus {
+	border-color: var(--color-brand);
+	outline: none;
+	box-shadow: inset 0 -2px 0 var(--color-brand);
+}
+
+:focus-visible {
+	outline: 2px solid var(--color-brand);
+	outline-offset: 2px;
+}
+
+/* Prices, IDs, references and account numbers: typed onto the voucher, not written into the
+   prose around it. */
+.tabular {
+	font-family: var(--font-mono);
+	font-variant-numeric: tabular-nums;
+	direction: ltr;
+	unicode-bidi: isolate;
+}
+
+/* An amount is the largest thing on any card it appears on. */
+.amount {
+	font-family: var(--font-display);
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	direction: ltr;
+	unicode-bidi: isolate;
+	letter-spacing: -0.01em;
+}
+
+/* Small caps-ish section marks — the printed labels on a form. */
+.label {
+	font-size: 0.6875rem;
+	text-transform: uppercase;
+	color: var(--color-muted);
+}
+
+/* Tracking is a Latin device. Arabic letters join, and spacing them apart breaks the word into
+   disconnected glyphs — so every letter-spaced treatment on the site is scoped to English. */
+html[lang='en'] .label {
+	letter-spacing: 0.18em;
+}
+html[lang='en'] .stamp {
+	letter-spacing: 0.1em;
+}
+html[lang='en'] .btn {
+	letter-spacing: 0.04em;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -72,34 +237,13 @@ body {
 		background: white;
 		color: black;
 		min-height: 0;
+		background-image: none;
 	}
 	/* by class, never by tag — a document has its own <header> that must print */
 	.no-print {
 		display: none !important;
 	}
-}
-
-:focus-visible {
-	outline: 2px solid var(--color-gem);
-	outline-offset: 2px;
-}
-
-/* Prices, IDs and counts read as data, not prose. */
-.tabular {
-	font-family: var(--font-mono);
-	font-variant-numeric: tabular-nums;
-	direction: ltr;
-	unicode-bidi: isolate;
-}
-
-.field {
-	width: 100%;
-	background: #120c1c;
-	border: 1px solid var(--color-edge);
-	padding: 0.6rem 0.8rem;
-	color: white;
-}
-.field:focus {
-	border-color: var(--color-gem);
-	outline: none;
+	.stamp {
+		animation: none;
+	}
 }

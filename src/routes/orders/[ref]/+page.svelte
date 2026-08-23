@@ -9,6 +9,16 @@
 	import type { PaymentMethod, Status } from '$lib/orders';
 	let { data, form } = $props();
 
+	// the stamp is the company's own hand: green for what it has honoured, red while money is
+	// still owed, grey for an order that is closed and no longer means anything
+	const tone: Record<Status, string> = {
+		awaiting_payment: 'owed',
+		paid: 'done',
+		delivered: 'done',
+		refunded: 'void',
+		cancelled: 'void'
+	};
+
 	const m = $derived(t(data.lang));
 	const o = $derived(data.order);
 	const when = (d: string | null) => (d ? new Date(d).toLocaleString('en-GB') : '—');
@@ -21,15 +31,18 @@
 <svelte:head><title>{m.order.title(data.order.ref)} | VIORA DIGITAL LIMITED</title></svelte:head>
 
 <div class="mx-auto max-w-3xl px-5 py-12">
-	<a href="/account" class="text-sm text-muted hover:text-white">{m.common.arrow} {m.order.backToOrders}</a>
+	<a href="/account" class="text-sm text-muted hover:text-brand">{m.common.arrow} {m.order.backToOrders}</a>
 
 	<div class="mt-3 flex flex-wrap items-center justify-between gap-3">
-		<h1 class="tabular font-display text-2xl sm:text-3xl">{o.ref}</h1>
-		<span class="border border-edge px-3 py-1 text-sm">{m.status[o.status as Status]}</span>
+		<h1 class="tabular text-2xl sm:text-3xl">{o.ref}</h1>
+		<span class="stamp text-sm" data-tone={tone[o.status as Status]}>
+			{m.status[o.status as Status]}
+		</span>
 	</div>
 
 	<!-- The receipt: everything a customer or a payment provider needs to identify the sale. -->
-	<div class="facet mt-6 p-6">
+	<div class="ticket mt-6 p-6">
+		<p class="label mb-5">{m.order.title(o.ref)}</p>
 		<dl class="grid gap-4 text-sm sm:grid-cols-2">
 			<div><dt class="text-muted">{m.order.app}</dt><dd class="mt-1">{o.app}</dd></div>
 			<div>
@@ -46,7 +59,7 @@
 			</div>
 			<div>
 				<dt class="text-muted">{m.order.total}</dt>
-				<dd class="tabular mt-1 text-lg text-gold">{o.amount} {o.currency}</dd>
+				<dd class="amount mt-1 text-2xl">{o.amount} <span class="text-base">{o.currency}</span></dd>
 			</div>
 			<div>
 				<dt class="text-muted">{m.order.seller}</dt>
@@ -54,7 +67,7 @@
 			</div>
 		</dl>
 
-		<dl class="tabular mt-6 space-y-1 border-t border-edge/60 pt-4 text-xs text-muted">
+		<dl class="tabular mt-6 space-y-1 border-t border-rule/60 pt-4 text-xs text-muted">
 			<div>{m.order.placed}: {when(o.created_at)}</div>
 			{#if o.paid_at}
 				<div>
@@ -67,39 +80,39 @@
 		</dl>
 
 		{#if o.note}
-			<p class="mt-4 border-s-2 border-edge px-3 text-sm text-muted">{o.note}</p>
+			<p class="mt-4 border-s-2 border-rule px-3 text-sm text-muted">{o.note}</p>
 		{/if}
 	</div>
 
 	{#if o.status === 'awaiting_payment'}
-		<div class="facet mt-6 p-6">
+		<div class="ticket mt-6 p-6">
 			<div>
 				<h2 class="font-display text-xl">{m.order.payTitle}</h2>
 				<p class="mt-2 text-sm text-muted">{m.order.payBody(`${o.amount} ${o.currency}`, o.ref)}</p>
 				<div class="mt-4 flex flex-wrap gap-3">
-					<a href={wa} class="bg-gold px-6 py-2 font-semibold text-ink hover:bg-white">
+					<a href={wa} class="btn">
 						{m.order.whatsapp}
 					</a>
-					<a href="tel:{contact.phone}" class="border border-edge px-6 py-2 hover:border-gem">
+					<a href="tel:{contact.phone}" class="border border-rule px-6 py-2 hover:border-brand">
 						{contact.phone}
 					</a>
 				</div>
 
-				<div class="mt-6 border-t border-edge/60 pt-4">
+				<div class="mt-6 border-t border-rule/60 pt-4">
 					<h3 class="text-sm">{m.order.bankTitle}</h3>
 					<p class="mt-1 text-xs text-muted">{m.order.bankNote(o.ref)}</p>
 					<div class="mt-3"><BankAccounts /></div>
 				</div>
 
 				{#if o.has_proof}
-					<div class="mt-6 border-t border-edge/60 pt-4">
+					<div class="mt-6 border-t border-rule/60 pt-4">
 						<h3 class="text-sm">{m.order.proofTitle}</h3>
 						<p class="mt-1 text-xs text-muted">{m.order.proofNote}</p>
 						<a href="/orders/{o.ref}/proof" target="_blank" rel="noopener" class="mt-3 block w-fit">
 							<img
 								src="/orders/{o.ref}/proof"
 								alt={m.order.proofTitle}
-								class="max-h-40 border border-edge/60"
+								class="max-h-40 border border-rule/60"
 							/>
 						</a>
 					</div>
@@ -107,7 +120,7 @@
 
 				<!-- ponytail: the gateway edge. When Stripe keys exist, these marks become a checkout
 				     button and the webhook flips the order to 'paid' instead of the admin. -->
-				<div class="mt-6 flex items-center gap-3 border-t border-edge/60 pt-4">
+				<div class="mt-6 flex items-center gap-3 border-t border-rule/60 pt-4">
 					<img src={visa} alt="Visa" width="32" height="32" class="h-7 w-7 rounded opacity-60" />
 					<img
 						src={mastercard}
@@ -123,19 +136,19 @@
 		</div>
 
 		<form method="POST" action="?/cancel" class="mt-4">
-			<button class="border border-edge px-6 py-2 text-sm text-muted hover:border-red-400">
+			<button class="border border-rule px-6 py-2 text-sm text-muted hover:border-red-400">
 				{m.order.cancel}
 			</button>
 		</form>
 	{:else if o.status === 'paid'}
-		<p class="facet mt-6 p-6 text-sm"><span>{m.order.paidBanner}</span></p>
+		<p class="ticket mt-6 p-6 text-sm"><span>{m.order.paidBanner}</span></p>
 	{:else if o.status === 'delivered'}
-		<div class="facet mt-6 p-6 text-sm">
+		<div class="ticket mt-6 p-6 text-sm">
 			<div class="flex flex-wrap items-center justify-between gap-4">
 				<p>{m.order.deliveredBanner(o.player_id)}</p>
 				<a
 					href="/orders/{o.ref}/invoice"
-					class="bg-gold px-6 py-2 font-semibold text-ink hover:bg-white"
+					class="btn"
 				>
 					{m.order.invoice}
 				</a>
@@ -143,7 +156,7 @@
 		</div>
 
 		<!-- the only place a review can start: a delivered order belonging to the person asking -->
-		<div id="review" class="facet mt-4 scroll-mt-24 p-6">
+		<div id="review" class="ticket mt-4 scroll-mt-24 p-6">
 			<div>
 				{#if o.review}
 					<h2 class="font-display text-xl">{m.reviews.yours}</h2>
@@ -165,7 +178,7 @@
 							<textarea name="body" rows="3" maxlength="600" class="field mt-1"></textarea>
 						</label>
 						<p class="text-xs text-muted">{m.reviews.formNote}</p>
-						<button class="bg-gold px-6 py-2 font-semibold text-ink hover:bg-white">
+						<button class="btn">
 							{m.reviews.submit}
 						</button>
 					</form>
@@ -175,7 +188,7 @@
 	{/if}
 
 	{#if form?.reviewed}
-		<p class="mt-4 border-s-2 border-gem bg-gem/10 px-4 py-3 text-sm">{m.reviews.thanks}</p>
+		<p class="mt-4 border-s-2 border-brand bg-brand/10 px-4 py-3 text-sm">{m.reviews.thanks}</p>
 	{/if}
 
 	{#if form?.message}
@@ -185,10 +198,10 @@
 	{/if}
 
 	<p class="mt-8 text-xs text-muted">
-		<a href="/legal/refund" class="hover:text-white">{m.order.refundPolicy}</a>
+		<a href="/legal/refund" class="hover:text-brand">{m.order.refundPolicy}</a>
 		·
-		<a href="/legal/delivery" class="hover:text-white">{m.order.deliveryPolicy}</a>
+		<a href="/legal/delivery" class="hover:text-brand">{m.order.deliveryPolicy}</a>
 		·
-		<a href="/legal/terms" class="hover:text-white">{m.order.terms}</a>
+		<a href="/legal/terms" class="hover:text-brand">{m.order.terms}</a>
 	</p>
 </div>
