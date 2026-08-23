@@ -2,20 +2,25 @@
 
 /* VIORA — the voucher, after hours.
    What we sell has a paper ancestor: the recharge card you buy at a counter, tear along the
-   perforation and keep the stub of. The whole site is one green world — the company's own ink
-   used as the surface rather than as a highlight — with bone-white type printed into it, a
-   typewritten data layer, and a clay-red rubber stamp for anything the company has confirmed
-   with its own hand. Red appears nowhere else, so it always means something.
-   The one inversion: a voucher you have chosen turns back into paper. */
+   perforation and keep the stub of. That structure is the whole design — voucher cards,
+   perforations, a typewritten data layer, and a rubber stamp for anything the company has
+   confirmed with its own hand.
+   The colour is a near-black violet stock with two inks printed on it, and each one has exactly
+   one job:
+     cyan   — live information: links, currency codes, whatever is current
+     violet — action: buttons, and the voucher you have chosen
+     rose   — the stamp, and nothing else, so red always means money is owed
+   No third accent, no gradients. */
 
 @theme {
-	--color-ground: #0a2019; /* the counter at night: bottle green, near black */
-	--color-card: #0f2c23; /* the voucher lying on it, always a shade lifted */
-	--color-ink: #ece6da; /* bone — what is printed on the stock */
-	--color-muted: #9bafa5;
-	--color-brand: #8fdca8; /* the same green, lit: links, codes, anything live */
-	--color-stamp: #e97a62; /* rubber stamp, and nothing else */
-	--color-rule: #27473c; /* hairlines, borders, perforations */
+	--color-ground: #07060d; /* near-black, violet-cast: the stock everything prints on */
+	--color-card: #100c1e; /* the voucher lying on it, always a shade lifted */
+	--color-ink: #ede9f7; /* what is printed on the stock */
+	--color-muted: #9c93bc;
+	--color-brand: #4dd9ff; /* cyan — links, codes, anything live */
+	--color-accent: #b487ff; /* violet — action: buttons and the chosen voucher */
+	--color-stamp: #ff6b93; /* rubber stamp, and nothing else */
+	--color-rule: #2e2547; /* hairlines, borders, perforations */
 
 	--font-display: 'Changa', system-ui, sans-serif;
 	--font-body: 'Readex Pro', system-ui, sans-serif;
@@ -34,7 +39,7 @@ body {
 	background-image: repeating-linear-gradient(
 		to bottom,
 		transparent 0 31px,
-		rgba(236, 230, 218, 0.035) 31px 32px
+		rgba(180, 135, 255, 0.05) 31px 32px
 	);
 }
 
@@ -57,10 +62,10 @@ label.ticket:hover,
 	box-shadow: 3px 3px 0 color-mix(in srgb, var(--color-brand) 32%, transparent);
 }
 
-/* Chosen: the voucher you picked turns back into paper. */
+/* Chosen: the voucher is countersigned, the one place an ink fills a whole surface. */
 .ticket[data-on='true'] {
-	background: var(--color-ink);
-	border-color: var(--color-ink);
+	background: var(--color-accent);
+	border-color: var(--color-accent);
 	color: var(--color-ground);
 	box-shadow: 3px 3px 0 var(--color-brand);
 }
@@ -136,12 +141,12 @@ label.ticket:hover,
 /* ── Controls ─────────────────────────────────────────────────────────── */
 .btn {
 	display: inline-block;
-	background: var(--color-brand);
+	background: var(--color-accent);
 	color: var(--color-ground);
 	font-family: var(--font-display);
 	font-weight: 700;
 	text-align: center;
-	border: 1px solid var(--color-brand);
+	border: 1px solid var(--color-accent);
 	transition:
 		background 120ms ease,
 		box-shadow 120ms ease;
@@ -151,9 +156,9 @@ label.ticket:hover,
 }
 
 .btn:hover {
-	background: var(--color-ink);
-	border-color: var(--color-ink);
-	box-shadow: 3px 3px 0 var(--color-brand);
+	background: var(--color-brand);
+	border-color: var(--color-brand);
+	box-shadow: 3px 3px 0 var(--color-accent);
 }
 
 .btn-quiet {
@@ -169,7 +174,7 @@ label.ticket:hover,
 
 .field {
 	width: 100%;
-	background: #071812;
+	background: #0b0817;
 	border: 1px solid var(--color-rule);
 	padding: 0.6rem 0.8rem;
 	color: var(--color-ink);
