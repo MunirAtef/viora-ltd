@@ -1,9 +1,13 @@
 import { env } from '$env/dynamic/private';
 import { sql } from '$lib/server/db';
 
-// Recharges completed before this site existed. Counted into the public total, so it must be
-// a real figure from the business's own records — it defaults to zero and claims nothing.
-const before = Math.max(0, Math.trunc(Number(env.OPERATIONS_BEFORE_SITE)) || 0);
+// The public tally of delivered top-ups. Unset, it is simply how many delivered orders exist.
+// Set, it is that figure verbatim — the business's own count, which can legitimately differ from
+// the table when imported or test orders sit in it. One knob, so the two can never disagree by
+// accident the way an additive one did.
+const n = Number(env.OPERATIONS_TOTAL);
+const fixedTotal =
+	env.OPERATIONS_TOTAL?.trim() && Number.isFinite(n) ? Math.max(0, Math.trunc(n)) : null;
 
 export async function load() {
 	const [countries, apps] = await Promise.all([
@@ -32,5 +36,5 @@ export async function load() {
 		sql`select count(*)::int from orders where status = 'delivered'`
 	]);
 
-	return { countries, apps, primary, quotas, reviews, summary, completed: buyers.count + before };
+	return { countries, apps, primary, quotas, reviews, summary, completed: fixedTotal ?? buyers.count };
 }

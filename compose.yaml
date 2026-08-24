@@ -25,12 +25,13 @@ services:
       # The public https address nginx serves. adapter-node treats this as the site's real
       # address — it rejects form posts whose Origin differs, and it makes PROTOCOL_HEADER /
       # HOST_HEADER redundant, so they are deliberately not set.
-      ORIGIN: ${ORIGIN:?set ORIGIN, e.g. https://viora.ltd}
+      ORIGIN: ${ORIGIN:?set ORIGIN, e.g. https://vioraltd.net}
       HOST: 0.0.0.0
       PORT: 3000
       # room for a payment screenshot (capped at 4M in the buy action) plus form fields
       BODY_SIZE_LIMIT: 6M
-      OPERATIONS_BEFORE_SITE: ${OPERATIONS_BEFORE_SITE:-0}
+      # the delivered-top-ups figure on the home page; unset shows the real order count
+      OPERATIONS_TOTAL: ${OPERATIONS_TOTAL:-}
       ADMIN_EMAIL: ${ADMIN_EMAIL}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       ADMIN_NAME: ${ADMIN_NAME:-Administrator}
