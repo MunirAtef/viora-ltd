@@ -30,7 +30,18 @@ podman compose up -d --build
 
 Later deploys are one command — `./pull_and_update.sh` pulls, removes this project's app
 container, rebuilds it and waits for it to answer. It refuses to run if the database network is
-missing, and it cannot touch the other project's containers.
+missing, refuses to finish if the container came up on the wrong port, and cannot touch the other
+project's containers.
+
+**Never export `COMPOSE_PROJECT_NAME=viora_charging_system` in a shell you then run compose from
+here.** It overrides `name:` for the rest of that session, so every `podman compose` command
+starts addressing the other deployment's containers and republishes this app on its port. If a
+deploy lands somewhere unexpected, that variable is the first thing to check:
+
+```bash
+echo "$COMPOSE_PROJECT_NAME"   # must be empty, or viora-ltd
+unset COMPOSE_PROJECT_NAME
+```
 
 `.env` must carry: `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` **copied from the
 database deployment** (they are credentials for an existing database, not a new one), `ORIGIN`
