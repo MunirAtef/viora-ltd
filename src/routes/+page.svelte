@@ -92,7 +92,7 @@
 		{#each data.quotas as q (q.coins)}
 			<div class="ticket text-center">
 				<p class="px-3 pt-4 pb-3">
-					<Coin size={18} class="mx-auto text-brand" />
+					<Coin size={30} class="mx-auto text-brand" />
 					<span class="amount mt-2 block text-xl leading-none">{q.coins.toLocaleString('en')}</span>
 				</p>
 				<p class="perf label py-2">{m.common.coins}</p>
