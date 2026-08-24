@@ -157,7 +157,9 @@ main() {
 	# images from previous builds pile up fast on a small VPS
 	podman image prune -f >/dev/null
 
-	echo "✓ deployed $(git rev-parse --short HEAD)"
+	# a wrong ORIGIN renders every page correctly and rejects every form POST as cross-site, so
+	# it is worth reading back on each deploy rather than discovering it from a 403
+	echo "✓ deployed $(git rev-parse --short HEAD) · serving $(podman exec "${COMPOSE_PROJECT_NAME}_app_1" printenv ORIGIN)"
 }
 
 main "$@"
