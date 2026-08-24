@@ -125,6 +125,10 @@ alter table orders add column if not exists payment_method text;
 alter table orders add column if not exists payment_ref text; -- gateway/transfer reference
 alter table orders add column if not exists note text;        -- admin note, refund reason
 
+-- what the invoice calls the thing that was sold. Null means the default label, so every order
+-- placed before this column existed still prints correctly.
+alter table orders add column if not exists service text;
+
 -- proof of transfer the customer attaches at checkout; small enough to live in the row, which
 -- keeps backups and the container stateless
 alter table orders add column if not exists payment_proof bytea;

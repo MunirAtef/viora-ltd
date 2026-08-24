@@ -19,6 +19,10 @@ export const NEXT: Record<Status, Status[]> = {
 	cancelled: []
 };
 
+// What the invoice calls the thing that was sold. The admin can override it per order; the
+// column is null on everything sold before that was possible, which reads as this.
+export const SERVICE_DEFAULT = 'Digital Coins';
+
 // stored as codes so the same order reads correctly in both languages
 export const PAYMENT_METHODS = ['bank', 'wallet', 'card', 'cash'] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];

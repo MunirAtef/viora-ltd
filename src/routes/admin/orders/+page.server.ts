@@ -14,7 +14,7 @@ export async function load({ locals, url }) {
 
 	const [orders, counts, countries, apps] = await Promise.all([
 		sql`select o.ref, o.player_id, o.phone, o.amount, o.currency, o.status, o.created_at,
-		           o.payment_method, o.payment_ref, o.note,
+		           o.payment_method, o.payment_ref, o.note, o.service,
 		           (o.payment_proof is not null) as has_proof,
 		           q.coins, c.code, a.name as app, u.email
 		    from orders o
@@ -50,6 +50,7 @@ export const actions = {
 		const method = String(f.get('payment_method') ?? '').trim();
 		const payRef = String(f.get('payment_ref') ?? '').trim();
 		const note = String(f.get('note') ?? '').trim();
+		const service = String(f.get('service') ?? '').trim().slice(0, 80);
 
 		if (!isStatus(to)) return fail(400, { message: m.errors.unknownStatus });
 
@@ -73,7 +74,8 @@ export const actions = {
 				delivered_at = case when ${to} = 'delivered' then now() else delivered_at end,
 				payment_method = coalesce(${to === 'paid' ? method : null}::text, payment_method),
 				payment_ref = coalesce(${(to === 'paid' && payRef) || null}::text, payment_ref),
-				note = coalesce(${note || null}::text, note)
+				note = coalesce(${note || null}::text, note),
+				service = coalesce(${service || null}::text, service)
 			where ref = ${ref} and status = ${order.status}
 			returning id`;
 		if (!done) return fail(409, { message: m.errors.statusChanged });
@@ -105,6 +107,7 @@ export const actions = {
 		const amount = Number(f.get('amount'));
 		const status = get('status');
 		const method = get('payment_method');
+		const service = get('service').slice(0, 80);
 		const requested = parseDateTime(get('created_at'));
 		const charged = get('paid_at') ? parseDateTime(get('paid_at')) : '';
 
@@ -145,12 +148,13 @@ export const actions = {
 		const [order] = await sql`
 			insert into orders (user_id, app_id, country_id, quota_id, player_id, phone, amount,
 			                    currency, status, created_at, paid_at, delivered_at,
-			                    payment_method, payment_ref, note)
+			                    payment_method, payment_ref, note, service)
 			values (${user.id}, ${app.id}, ${country.id}, ${quota.id}, ${playerId}, ${phone},
 			        ${amount}, ${country.currency}, ${status}, ${at(requested)},
 			        ${charged ? at(charged) : null},
 			        ${status === 'delivered' ? at(charged || requested) : null},
-			        ${method || null}, ${get('payment_ref') || null}, ${get('note') || null})
+			        ${method || null}, ${get('payment_ref') || null}, ${get('note') || null},
+			        ${service || null})
 			returning ref`;
 
 		redirect(303, `/orders/${order.ref}`);

@@ -103,9 +103,6 @@ export default {
 			`Final price in ${currency}, all our fees included · delivered in the app within one or two minutes (`,
 		deliveryPolicy: 'delivery policy',
 		payLater: ') · nothing is delivered before we confirm your payment.',
-		bankTitle: 'Bank transfer',
-		bankNote:
-			'Send the total to the account closest to your country, then attach the transfer screenshot below. If you would rather pay after ordering, the same accounts are shown on the order page.',
 		proof: 'Payment screenshot (optional)',
 		proofNote: 'PNG, JPG or WebP, up to 4 MB. You can also send it later on WhatsApp.'
 	},
@@ -126,9 +123,6 @@ export default {
 		payBody: (amount: string, ref: string) =>
 			`Amount due ${amount}. Send it with the method available in your country, quoting order ${ref}; we confirm within minutes and delivery starts.`,
 		whatsapp: 'Send payment details on WhatsApp',
-		bankTitle: 'Bank transfer',
-		bankNote: (ref: string) =>
-			`Pick the account closest to your country and put order ${ref} in the reference field so we can match your payment immediately.`,
 		proofTitle: 'Payment screenshot',
 		proofNote: 'You attached this with your order — we are checking it against the transfer.',
 		cardSoon: 'Card payment — coming soon',
@@ -263,6 +257,7 @@ export default {
 			status: 'Status',
 			method: 'Payment method',
 			reference: 'Payment reference',
+			service: 'Invoice description',
 			proof: 'screenshot',
 			note: 'Note / reason',
 			empty: 'No orders here.',

@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { contact } from '$lib/contact';
-	import BankAccounts from '$lib/components/BankAccounts.svelte';
 	import Stars from '$lib/components/Stars.svelte';
 	import mastercard from '$lib/assets/mastercard.png';
 	import visa from '$lib/assets/visa.png';
@@ -96,12 +95,6 @@
 					<a href="tel:{contact.phone}" class="border border-rule px-6 py-2 hover:border-brand">
 						{contact.phone}
 					</a>
-				</div>
-
-				<div class="mt-6 border-t border-rule/60 pt-4">
-					<h3 class="text-sm">{m.order.bankTitle}</h3>
-					<p class="mt-1 text-xs text-muted">{m.order.bankNote(o.ref)}</p>
-					<div class="mt-3"><BankAccounts /></div>
 				</div>
 
 				{#if o.has_proof}

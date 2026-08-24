@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import AppIcon from '$lib/components/AppIcon.svelte';
-	import BankAccounts from '$lib/components/BankAccounts.svelte';
 	import Coin from '$lib/components/Coin.svelte';
 	import { countryName } from '$lib/countries';
 	import { t } from '$lib/i18n';
@@ -138,12 +137,6 @@
 						{/if}
 					</p>
 					<button class="btn">{m.buy.pay}</button>
-				</div>
-
-				<div class="mt-6 border-t border-rule/60 pt-4">
-					<h3 class="text-sm">{m.buy.bankTitle}</h3>
-					<p class="mt-1 text-xs text-muted">{m.buy.bankNote}</p>
-					<div class="mt-3"><BankAccounts /></div>
 				</div>
 
 				<label class="mt-6 block border-t border-rule/60 pt-4">

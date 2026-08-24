@@ -2,7 +2,7 @@
 	import DateTimeField from '$lib/components/DateTimeField.svelte';
 	import { countryName, flag } from '$lib/countries';
 	import { t } from '$lib/i18n';
-	import { NEXT, PAYMENT_METHODS, STATUSES, type Status } from '$lib/orders';
+	import { NEXT, PAYMENT_METHODS, SERVICE_DEFAULT, STATUSES, type Status } from '$lib/orders';
 	let { data, form } = $props();
 
 	const m = $derived(t(data.lang));
@@ -84,6 +84,10 @@
 			<label class="block">
 				<span class="text-xs text-muted">{m.admin.orders.amount}</span>
 				<input name="amount" type="number" step="0.01" min="0.01" required class="field mt-1" />
+			</label>
+			<label class="block">
+				<span class="text-xs text-muted">{m.admin.orders.service}</span>
+				<input name="service" value={SERVICE_DEFAULT} maxlength="80" class="field mt-1" />
 			</label>
 			<label class="block">
 				<span class="text-xs text-muted">{m.admin.orders.method}</span>
@@ -174,6 +178,16 @@
 							<label class="block">
 								<span class="text-xs text-muted">{m.admin.orders.reference}</span>
 								<input name="payment_ref" value={o.payment_ref ?? ''} class="field py-1 sm:w-36" />
+							</label>
+							<label class="block">
+								<span class="text-xs text-muted">{m.admin.orders.service}</span>
+								<input
+									name="service"
+									value={o.service ?? ''}
+									placeholder={SERVICE_DEFAULT}
+									maxlength="80"
+									class="field py-1 sm:w-44"
+								/>
 							</label>
 							<label class="block sm:flex-1">
 								<span class="text-xs text-muted">{m.admin.orders.note}</span>

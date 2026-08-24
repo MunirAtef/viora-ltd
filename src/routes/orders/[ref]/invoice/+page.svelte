@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { contact } from '$lib/contact';
 	import { messages } from '$lib/i18n';
-	import type { PaymentMethod } from '$lib/orders';
+	import { SERVICE_DEFAULT, type PaymentMethod } from '$lib/orders';
 	let { data } = $props();
 
 	const o = $derived(data.order);
@@ -94,7 +94,7 @@
 			</thead>
 			<tbody>
 				<tr class="border-b border-neutral-200">
-					<td class="py-4 print:py-3">Digital Coins</td>
+					<td class="py-4 print:py-3">{o.service ?? SERVICE_DEFAULT}</td>
 					<td class="tabular py-4 text-right">{money(o.amount)}</td>
 					<td class="tabular py-4 text-right">1</td>
 					<td class="tabular py-4 text-right">{money(o.amount)}</td>
@@ -138,27 +138,6 @@
 			<p class="mt-2">This invoice is issued electronically and is valid without a signature.</p>
 		</section>
 
-		<!-- Remittance details; kept on one page so a transfer is never read off a split table. -->
-		<section class="bank mt-8 border-t border-neutral-300 pt-4 print:mt-5 print:pt-3">
-			<h2 class="text-xs text-neutral-800">Bank transfer details</h2>
-			<div class="mt-3 grid gap-5 sm:grid-cols-3 print:mt-2 print:gap-4">
-				{#each contact.banks as bank (bank.region)}
-					<dl class="text-[11px] leading-snug text-neutral-600 print:text-[10px]">
-						<p class="mb-1 font-semibold text-[#4c2a85]">{bank.region}</p>
-						{#each bank.rows as [key, value] (key)}
-							<div class="mt-1 print:mt-0.5">
-								<dt class="text-neutral-500">{key}</dt>
-								<!-- mono for anything meant to be copied digit by digit -->
-								<dd class="text-neutral-800" class:tabular={!key.includes('address')}>
-									{value}
-								</dd>
-							</div>
-						{/each}
-					</dl>
-				{/each}
-			</div>
-		</section>
-
 		<p class="mt-8 text-center text-xs text-neutral-400 print:mt-4">Page 1/1</p>
 	</article>
 </div>
@@ -169,9 +148,5 @@
 	.paper {
 		-webkit-print-color-adjust: exact;
 		print-color-adjust: exact;
-	}
-
-	.bank {
-		break-inside: avoid;
 	}
 </style>

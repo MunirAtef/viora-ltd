@@ -10,7 +10,7 @@ export async function load({ params, locals }) {
 		select o.ref, o.player_id, o.phone, o.amount, o.currency, o.created_at, o.paid_at,
 		       -- orders delivered before the timestamps existed still need an issue date
 		       coalesce(o.delivered_at, o.paid_at, o.created_at) as delivered_at,
-		       o.payment_method, o.payment_ref,
+		       o.payment_method, o.payment_ref, o.service,
 		       q.coins, c.code as country_code, a.name as app, u.email, u.name
 		from orders o
 		join quotas q on q.id = o.quota_id
