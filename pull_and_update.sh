@@ -59,6 +59,18 @@ main() {
 		exit 1
 	}
 
+	# 3000 belongs to the viora_charging_system app. Publishing here on it does not fail — it
+	# just quietly takes over the port that deployment's nginx proxies to, which reads as this
+	# app having "overwritten" the other site.
+	case "$(sed -n 's/^APP_PORT=//p' .env | head -1)" in
+	3000)
+		echo "APP_PORT=3000 in .env, which is the viora_charging_system app's port."
+		echo "pick another one (3010 is this project's default) and run again:"
+		echo "  sed -i 's|^APP_PORT=.*|APP_PORT=3010|' .env"
+		exit 1
+		;;
+	esac
+
 	# compose substitutes these out of .env and dies with a Python traceback when one is absent
 	missing=
 	for key in ORIGIN POSTGRES_PASSWORD; do
