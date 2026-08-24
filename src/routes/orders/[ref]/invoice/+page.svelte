@@ -133,7 +133,7 @@
 			<p class="mt-2">
 				This is a digital service delivered electronically; no physical shipment is involved. The
 				price is final in {o.currency} and inclusive of our fees. Refunds are governed by our
-				published policy at viora.ltd/legal/refund. Questions: {contact.email}.
+				published policy at vioraltd.net/legal/refund. Questions: {contact.email}.
 			</p>
 			<p class="mt-2">This invoice is issued electronically and is valid without a signature.</p>
 		</section>

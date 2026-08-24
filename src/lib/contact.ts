@@ -9,7 +9,7 @@ export const contact = {
 	taxId: '81085693', // Business Registration Number
 	phone: '+1 234 279 6813',
 	whatsapp: '+1 234 279 6813',
-	email: 'contact@viora.ltd',
+	email: 'contact@vioraltd.net',
 	// single company office
 	offices: [
 		{

@@ -15,6 +15,3 @@ declare global {
 }
 
 export {};
-
-
-// 'admin@viora.ltd' pass: 'Viora-8689'
