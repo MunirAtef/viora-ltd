@@ -34,8 +34,14 @@ main() {
 	# podman-compose only learned the top-level `name:` key in 1.0.7, so on older ones the project
 	# would fall back to the directory name. Exporting it is what keeps this deploy inside its own
 	# project and out of the neighbouring one's containers.
+	inherited=${COMPOSE_PROJECT_NAME:-}
 	COMPOSE_PROJECT_NAME=$(sed -n 's/^name: *//p' compose.yaml | head -1)
 	export COMPOSE_PROJECT_NAME
+	if [ -n "$inherited" ] && [ "$inherited" != "$COMPOSE_PROJECT_NAME" ]; then
+		echo "note: ignoring COMPOSE_PROJECT_NAME=$inherited from the environment,"
+		echo "      this checkout is project $COMPOSE_PROJECT_NAME. Run 'unset COMPOSE_PROJECT_NAME'"
+		echo "      before using podman compose by hand here, or it will target the other project."
+	fi
 	# an empty name would make the container names below match nothing — or worse, something else
 	[ -n "$COMPOSE_PROJECT_NAME" ] || {
 		echo "compose.yaml has no 'name:' — refusing to guess which project this is"
@@ -119,6 +125,22 @@ main() {
 		}
 		sleep 2
 	done
+
+	# podman-compose reuses an existing container instead of recreating it, so a stale port
+	# mapping survives every rebuild and the app quietly keeps answering on the old port
+	published=$(podman port "${COMPOSE_PROJECT_NAME}_app_1" 3000/tcp 2>/dev/null | head -1)
+	case "$published" in
+	*:"$port")
+		echo "  ${COMPOSE_PROJECT_NAME}_app_1 published on $published"
+		;;
+	*)
+		echo "the container is published on '${published:-nothing}', not :$port"
+		echo "something reused an older container. Check for a stale project name:"
+		echo "  echo \$COMPOSE_PROJECT_NAME   # must be empty or $COMPOSE_PROJECT_NAME"
+		echo "  podman ps -a --format '{{.Names}}  {{.Ports}}'"
+		exit 1
+		;;
+	esac
 
 	# images from previous builds pile up fast on a small VPS
 	podman image prune -f >/dev/null
