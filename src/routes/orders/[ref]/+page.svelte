@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { bankAccounts } from '$lib/bank';
 	import { contact } from '$lib/contact';
+	import BankAccounts from '$lib/components/BankAccounts.svelte';
 	import Stars from '$lib/components/Stars.svelte';
 	import mastercard from '$lib/assets/mastercard.png';
 	import visa from '$lib/assets/visa.png';
-	import { countryName, flag } from '$lib/countries';
+	import { countryName } from '$lib/countries';
 	import { t } from '$lib/i18n';
 	import type { PaymentMethod, Status } from '$lib/orders';
 	let { data, form } = $props();
@@ -113,25 +113,7 @@
 				{/if}
 
 				<div class="mt-6 border-t border-rule/60 pt-4">
-					<h3 class="text-sm">{m.order.bankTitle}</h3>
-					<p class="mt-1 text-xs text-muted">{m.order.bankNote}</p>
-					<div class="mt-3 grid gap-4 sm:grid-cols-2">
-						{#each bankAccounts as acc (acc.code)}
-							<div class="border border-rule/60 p-4" dir="ltr">
-								<p class="text-xs text-muted">
-									{flag(acc.code)} {countryName(acc.code, data.lang)} · {acc.currencies}
-								</p>
-								<dl class="mt-2 space-y-1 text-sm">
-									{#each acc.rows as [label, value] (label)}
-										<div>
-											<dt class="text-xs text-muted">{label}</dt>
-											<dd class="tabular break-words select-all">{value}</dd>
-										</div>
-									{/each}
-								</dl>
-							</div>
-						{/each}
-					</div>
+					<BankAccounts lang={data.lang} />
 				</div>
 
 				<!-- ponytail: the gateway edge. When Stripe keys exist, these marks become a checkout
