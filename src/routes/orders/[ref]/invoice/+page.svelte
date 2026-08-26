@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { bankAccounts } from '$lib/bank';
 	import { contact } from '$lib/contact';
 	import { messages } from '$lib/i18n';
 	import { SERVICE_DEFAULT, type PaymentMethod } from '$lib/orders';
@@ -82,7 +83,7 @@
 			</div>
 		</section>
 
-		<div class="mt-10 overflow-x-auto print:mt-6">
+		<div class="mt-10 overflow-x-auto print:mt-4">
 		<table class="w-full border-collapse text-sm">
 			<thead>
 				<tr class="border-y border-neutral-300 text-xs text-neutral-500">
@@ -120,7 +121,7 @@
 			</dl>
 		</div>
 
-		<section class="mt-10 text-xs leading-relaxed text-neutral-600 print:mt-6 print:leading-snug">
+		<section class="mt-10 text-xs leading-relaxed text-neutral-600 print:mt-4 print:leading-snug">
 			<h2 class="text-neutral-800">Notes</h2>
 			<p class="tabular mt-2">
 				Paid by {messages.en.payment[o.payment_method as PaymentMethod] ?? o.payment_method ?? '—'}{#if o.payment_ref}, reference
@@ -138,7 +139,24 @@
 			<p class="mt-2">This invoice is issued electronically and is valid without a signature.</p>
 		</section>
 
-		<p class="mt-8 text-center text-xs text-neutral-400 print:mt-4">Page 1/1</p>
+		<section class="mt-8 break-inside-avoid text-xs print:mt-4">
+			<h2 class="text-neutral-800">Our bank accounts</h2>
+			<div class="mt-2 grid grid-cols-3 gap-4">
+				{#each bankAccounts as acc (acc.code)}
+					<dl class="leading-relaxed text-neutral-600 print:leading-snug">
+						<p class="text-neutral-800">
+							{regions.of(acc.code) ?? acc.code} · {acc.currencies}
+						</p>
+						{#each acc.rows as [label, value] (label)}
+							<div class="flex gap-2">
+								<dt class="shrink-0 text-neutral-500">{label}</dt>
+								<dd class="tabular break-words text-neutral-800">{value}</dd>
+							</div>
+						{/each}
+					</dl>
+				{/each}
+			</div>
+		</section>
 	</article>
 </div>
 

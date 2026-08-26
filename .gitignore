@@ -29,3 +29,4 @@ demo_reviews.sql
 import_customers.sql
 import_invoice*.sql
 /invoices/
+/bank_accounts/

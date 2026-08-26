@@ -125,6 +125,8 @@ export default {
 		whatsapp: 'Send payment details on WhatsApp',
 		proofTitle: 'Payment screenshot',
 		proofNote: 'You attached this with your order — we are checking it against the transfer.',
+		bankTitle: 'Bank transfer',
+		bankNote: 'Transfer to any of these accounts and quote your order reference.',
 		cardSoon: 'Card payment — coming soon',
 		noCharge:
 			'No coins are delivered before payment is confirmed, and you can cancel free of charge until then.',
