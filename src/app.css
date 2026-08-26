@@ -250,6 +250,12 @@ html[lang='en'] .btn {
 		min-height: 0;
 		background-image: none;
 	}
+	/* The invoice is a hair taller than A4 at 16px. Everything on it is sized in rem, so
+	   dropping the root a point takes text, padding and rules down together — no zoom, which
+	   Firefox ignored until 126. Raise it back to 16px if the sheet ever loses a section. */
+	html {
+		font-size: 15px;
+	}
 	/* by class, never by tag — a document has its own <header> that must print */
 	.no-print {
 		display: none !important;
